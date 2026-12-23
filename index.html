@@ -123,11 +123,11 @@ footer a{color:var(--accent);font-weight:700}
 </section>
 </main>
 <footer>
-<p id="group"><strong>Made for our Facebook page.</strong> Did it help? Is there another kind of paperwork you would like help with? Tell us there: <a href="https://www.facebook.com/p/OvalWire-61561333851639/" target="_blank" rel="noopener noreferrer">Open our Facebook page</a>. Please do not post your Social Security, Medicare, bank or card numbers, or photos of your papers, on Facebook.</p>
+<p id="group"><strong>Made for our Facebook page.</strong> Did it help? Is there another kind of paperwork you would like help with? Tell us there: <a href="https://www.facebook.com/p/OvalWire-61561333851639/" target="_blank" rel="noopener noreferrer">Open our Facebook page</a>. You can also follow us on Telegram: <a href="https://t.me/OwalWire" target="_blank" rel="noopener noreferrer">Open our Telegram channel</a>. Please do not post your Social Security, Medicare, bank or card numbers, or photos of your papers, on Facebook or Telegram.</p>
 <p>Paperwork Fixer gives plain-language templates and checklists. It is not a law firm or a lawyer, and it is not legal, financial, tax or medical advice. It cannot promise any result. Rules and deadlines vary, so always check the deadline printed on your bill, statement or notice.</p>
 <p>Not affiliated with or endorsed by the Social Security Administration, the IRS, the Department of Veterans Affairs, Medicare or any other government agency, bank or company.</p>
 <p>The text was written with the help of artificial intelligence. Key facts, phone numbers and forms were checked against official government websites, but the text has not been reviewed by a lawyer.</p>
-<p id="checked">Updated November 19, 2026. Rules, phone numbers and forms last checked in November 2026. They change, so check the date and the number on your own notice.</p>
+<p id="checked">Updated December 23, 2026. Main rules and phone numbers re-checked in December 2026. They change, so check the date and the number on your own notice.</p>
 <p id="footNote">Everything you type stays on your device. This page does not save or send anything.</p>
 </footer>
 </div>
@@ -159,6 +159,10 @@ function endp(s){
 }
 // Strip trailing punctuation from a short answer that the template follows with its own period.
 function nodot(s){return String(s==null?'':s).trim().replace(/[\s.,;:!?]+$/,'');}
+// "on May 3", but "yesterday" or "two days ago" take no "on".
+function onDay(x){return /^(?:yesterday|today|tonight|this |last |about |around |on )|\bago$/i.test(x)?x:'on '+x;}
+// The template already says "my": "my gym membership" -> "gym membership".
+function noMy(x){return x.replace(/^(?:my|our)\s+/i,'');}
 // A short typed answer (one line): drop a stray ending . , ; : so the template's own punctuation never doubles
 // ("ACC-778899." -> "ACC-778899"). Keeps the period of an abbreviation or an initial: "Jr.", "Inc.", "Robert J."
 function cleanShort(s){
@@ -176,6 +180,7 @@ function tenureFor(s){
   s=nodot(s);
   if(!s)return '';
   if(/^(?:19|20)\d\d$/.test(s))return 'since '+s;   // a year, not a number of years: "2014" -> "since 2014"
+  if(/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? (?:19|20)\d\d$/i.test(s))return 'since '+s;
   var lc1=function(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;};  // "About 12 years" -> "about 12 years"
   if(/^\d+(?:\.\d+)?$/.test(s))return 'for '+s+(s==='1'?' year':' years');
   if(/^(?:since|for)\b/i.test(s))return lc1(s);
@@ -212,9 +217,8 @@ function letter(d,o){
   if(val(d,'yourPhone'))L.push(val(d,'yourPhone'));
   L.push('',today(),'');
   var cn=ph(d,'companyName',o.companyLabel||'Company name');
-  L.push(cn);
   var ca=addr(d,'companyAddress',o.addressLabel||'Company mailing address');
-  if(ca.length>1&&sameName(ca[0],cn))ca=ca.slice(1);
+  if(!ca.slice(0,3).some(function(x){return sameName(x,cn);}))L.push(cn);   // no repeat if the typed address already has the name
   ca.forEach(function(x){L.push(x);});
   L.push('','RE: '+o.re,'',o.to,'');
   o.paras.forEach(function(p){L.push(p,'');});
@@ -249,12 +253,12 @@ var SC=[
     var R={unauth:'I did not make or approve this charge.',amount:'I was charged an amount different from what I agreed to pay.',twice:'I was charged twice for the same purchase.',never:'I paid for goods or services that I never received.'};
     var rk=R[val(d,'reason')]?val(d,'reason'):'',why=rk?R[rk]:need('what happened'),extra=val(d,'details');
     var script=[
-      `Call the phone number on the back of your card. Say: "I need to dispute a charge on my account ending in ${last4}. The charge is ${amt} from ${merch} on ${when}."`,
+      `Call the phone number on the back of your card. Say: "I need to dispute a charge on my account ending in ${last4}. The charge is ${amt} from ${merch} ${onDay(when)}."`,
       `Give your reason: "${why}"`
     ];
     if(rk==='unauth')script.push('Ask: "Please close this card and send me a new one, so this cannot happen again."');
     script.push('Ask: "Is this now a formal dispute? What is my reference number? When and how will I hear the result?"','Ask: "What address should I send my written dispute to?" Use that address on your letter if it is different.','Write down the name of the person, the date and time, and the reference number (see the box below).');
-    var paras=[`I am writing to dispute a charge on my account ending in ${last4}.`,`Charge: ${amt} on ${when} from ${merch}.`,why+(extra?' '+endp(extra):''),'Please investigate this charge and remove it from my account. Please make sure I am not charged interest or fees on the disputed amount while you investigate, and send me the result of your investigation in writing.','Please confirm in writing that you received this letter.'];
+    var paras=[`I am writing to dispute a charge on my account ending in ${last4}.`,`Charge: ${amt} from ${merch} ${onDay(when)}.`,why+(extra?' '+endp(extra):''),({amount:'Please investigate this charge and correct it to the amount I agreed to pay.',twice:'Please investigate these charges and remove the duplicate one.'}[rk]||'Please investigate this charge and remove it from my account.')+' Please make sure I am not charged interest or fees on the disputed amount while you investigate, and send me the result of your investigation in writing.','Please confirm in writing that you received this letter.'];
     return {
       before:['Have your statement in front of you, with the charge circled.','Ask your family whether anyone used your card. A quick check can save you the whole process.','Check whether the charge is a renewal, or a store that uses a different name for billing.'],
       script:script,
@@ -274,7 +278,7 @@ var SC=[
     {k:'last4',label:'Card or bank account ending in (optional)',inputmode:'numeric',maxlength:4}
   ],
   build:function(d){
-    var service=ph(d,'service','what you are canceling'),acct=val(d,'acct'),l4=val(d,'last4');
+    var service=noMy(ph(d,'service','what you are canceling')),acct=val(d,'acct'),l4=val(d,'last4');
     var acctPart=acct?` (account number ${acct})`:'';
     var pay=l4?`my card or bank account ending in ${l4}`:'my card or bank account';
     var paras=[`Please cancel my ${service}${acctPart}, effective immediately.`,`Do not renew it, and do not charge ${pay} again for this or any related service.`,'Please send me written confirmation of the cancellation, including the date of my last charge.','If I am charged after today, I will ask my card company or bank to dispute the charge.'];
@@ -304,10 +308,10 @@ var SC=[
     var W={full:'a full refund',partial:'a partial refund',replace:'a replacement'};
     var want=W[val(d,'want')]||W.full;
     var orderPart=order?` (order or receipt ${order})`:'';
-    var paras=[`I am writing to request ${want} for ${item}, which I bought on ${date} for ${amt}${orderPart}.`,`The problem: ${endp(problem)}`,'Please reply within 14 days to tell me how you will resolve this. I am happy to return the item if that is required.','Thank you for your help.'];
+    var paras=[`I am writing to request ${want} for ${item}, which I bought ${onDay(date)} for ${amt}${orderPart}.`,`The problem: ${endp(problem)}`,'Please reply within 14 days to tell me how you will resolve this. If you need me to return anything, please tell me how.','Thank you for your help.'];
     return {
       before:['Gather your receipt or order number, and photos of the problem.','Read the return policy on the receipt or the website, and note any time limits.','Decide in advance what you will accept: a full refund, a partial refund or a replacement.'],
-      script:[`Say: "I bought ${item} on ${date} for ${amt}. The problem is: ${endp(problem)} I would like ${want}."`,'Ask: "What is your return or refund policy, and what do you need from me?"','If they say no, ask: "Who can I speak to about this, or where can I send a written request?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      script:[`Say: "I bought ${item} ${onDay(date)} for ${amt}. The problem is: ${endp(problem)} I would like ${want}."`,'Ask: "What is your return or refund policy, and what do you need from me?"','If they say no, ask: "Who can I speak to about this, or where can I send a written request?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
       letter:letter(d,{companyLabel:'Company or store name',re:`${({full:'Refund request',partial:'Partial refund request',replace:'Replacement request'})[val(d,'want')]||'Refund request'}${order?', order '+order:''}`,to:'Dear Customer Service:',paras:paras}),
       after:[PROOF,'If you get no answer in 14 days, call again or write a second time, and mention the date of this letter.','If you paid by card and the company does not respond, you can ask your card company about disputing the charge. Check the deadline on your statement.']
     };
@@ -329,10 +333,10 @@ var SC=[
     var acct=ph(d,'acct','account number'),date=ph(d,'serviceDate','date of service'),amt=money(ph(d,'amount','amount billed')),insurer=val(d,'insurer')||'my insurance company';
     var I={understand:'I do not understand the charges on this bill.',notreceived:'I believe I was charged for a service I did not receive.',insurance:'I believe my insurance should have covered this charge.',high:'The amount billed seems higher than it should be.'};
     var issue=I[val(d,'issue')]||'I have questions about this bill and would like to review the charges.';
-    var paras=[`I am writing about my account ${acct}, for services on ${date}. The amount billed is ${amt}.`,issue,`Please send me an itemized statement that lists every service, its billing code, its date and its charge. Please also tell me whether ${insurer} was billed, and what was paid or denied.`,'While I review this, please place my account on hold and do not send it to collections or report it to a credit bureau.','Please confirm in writing that you received this request.'];
+    var paras=[`I am writing about my account ${acct}, for services ${onDay(date)}. The amount billed is ${amt}.`,issue,`Please send me an itemized statement that lists every service, its billing code, its date and its charge. Please also tell me whether ${insurer} was billed, and what was paid or denied.`,'While I review this, please place my account on hold and do not send it to collections or report it to a credit bureau.','Please confirm in writing that you received this request.'];
     return {
       before:["Find your insurer's Explanation of Benefits (EOB) for this service. It is not a bill: it shows what insurance paid and what you may owe.",'Put the bill and the EOB side by side. Mark anything that does not match.','Have the account number and the date of service ready.'],
-      script:[`Say: "I have a bill for ${amt} on account ${acct}, for services on ${date}. I need an itemized bill with billing codes."`,'Ask: "Was my insurance billed? What did they pay or deny?"','Ask: "Please put my account on hold so it does not go to collections while I review it. Can you note that on the account?"','Ask: "Do you offer financial assistance or a payment plan?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      script:[`Say: "I have a bill for ${amt} on account ${acct}, for services ${onDay(date)}. I need an itemized bill with billing codes."`,'Ask: "Was my insurance billed? What did they pay or deny?"','Ask: "Please put my account on hold so it does not go to collections while I review it. Can you note that on the account?"','Ask: "Do you offer financial assistance or a payment plan?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
       letter:letter(d,{companyLabel:'Doctor, hospital or clinic',addressLabel:'Billing office address',re:`Request for itemized bill, account ${acct}`,to:'Dear Billing Department:',paras:paras}),
       after:['Do not ignore the bill. Ask for the hold in writing (the letter does this) and keep the proof.','When the itemized bill arrives, compare it with the EOB line by line. Mark anything you do not recognize.','If insurance should have paid, call your insurer with the claim number and ask them to review it.',PROOF]
     };
@@ -354,8 +358,8 @@ var SC=[
     var policy=ph(d,'policy','policy or member number'),claim=ph(d,'claimNo','claim number'),dDate=ph(d,'denialDate','date of denial letter'),service=ph(d,'service','what was denied'),reason=val(d,'reason');
     var paras=[`I am requesting an internal appeal of your decision dated ${dDate}, which denied ${service}. My policy or member number is ${policy}, and the claim number is ${claim}.`,(reason?`The reason given for the denial was: ${endp(reason)} `:'')+'I disagree with this decision and ask you to reconsider it.','Please send me, in writing: the specific reason for the denial; the policy provisions or guidelines used to make the decision; and the steps and deadlines for any further appeal.','I am enclosing a copy of your denial letter and supporting records. Please review them and approve this claim.','Please confirm in writing that you received this appeal.'];
     return {
-      before:['Have the denial letter in front of you. Find the appeal deadline printed on it, and write it on your calendar.',"Ask your doctor's office for a short letter that explains why the service is needed.",'Gather your policy number, your claim number and any records about the service.'],
-      script:[`Say: "I received a denial for claim ${claim}, dated ${dDate}. I want to appeal it."`,'Ask: "What is the exact deadline to appeal? Is there a form I must use? What address should I send it to?"','Ask: "Can my doctor ask for a peer-to-peer review with the person who made the decision?"','Ask: "What documents would help my case?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      before:['Have the denial letter in front of you. Find the appeal deadline printed on it, and write it on your calendar. Health plans generally give you 180 days.',"Ask your doctor's office for a short letter that explains why the service is needed.",'Gather your policy number, your claim number and any records about the service.'],
+      script:[`Say: "I received a denial for claim ${claim}, dated ${dDate}. I want to appeal it."`,'Ask: "What is the exact deadline to appeal? Is there a form I must use? What address should I send it to?"','Ask: "Can my doctor ask for a peer-to-peer review with the person who made the decision?"','If waiting could seriously harm your health, ask for an expedited (urgent) appeal. A health plan must decide it within 72 hours, and you can ask for an external review at the same time.','Ask: "What documents would help my case?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
       letter:letter(d,{companyLabel:'Insurance company',addressLabel:'Address for appeals',re:`Appeal of denial, claim ${claim}, policy ${policy}`,to:'Dear Appeals Department:',paras:paras,encl:['Copy of the denial letter','Letter from my doctor (if available)','Other supporting records']}),
       after:['Send the appeal before the deadline, in a way that gives you proof of delivery. Keep a copy.','If you do not get a written reply in 14 days, call again and give your reference number.','If the appeal is denied, ask in writing what your next steps are, including any independent review. The denial letter should explain this.','Keep every letter and note in one folder.']
     };
@@ -371,16 +375,17 @@ var SC=[
     {k:'how',label:'How did they contact you?',type:'select',blank:true,options:[['phone','Phone call'],['text','Text message'],['email','Email'],['web','Website or social media'],['mail','Mail'],['person','In person'],['other','Other']]},
     {k:'contact',label:'Their phone number, email, website or name (if you have it)',type:'textarea'},
     {k:'amount',label:'How much money did you lose ($)? Put 0 if none.',inputmode:'decimal'},
-    {k:'paid',label:'How did you pay?',type:'select',blank:true,options:[['card','Credit or debit card'],['wire','Bank transfer or wire'],['giftcards','Gift cards'],['crypto','Cryptocurrency'],['cash','Cash or check'],['none','I did not pay']]},
+    {k:'paid',label:'How did you pay?',type:'select',blank:true,options:[['card','Credit or debit card'],['wire','Bank transfer or wire'],['app','Payment app (Zelle, Venmo, Cash App, PayPal)'],['giftcards','Gift cards'],['crypto','Cryptocurrency'],['cash','Cash or check'],['none','I did not pay']]},
     {k:'story',label:'What did they say or do?',type:'textarea',hint:'A few plain sentences are enough.'}
   ],
   build:function(d){
     var HOW={phone:'Phone call',text:'Text message',email:'Email',web:'Website or social media',mail:'Mail',person:'In person',other:'Other'};
-    var PAID={card:'Credit or debit card',wire:'Bank transfer or wire',giftcards:'Gift cards',crypto:'Cryptocurrency',cash:'Cash or check',none:'I did not pay'};
+    var PAID={card:'Credit or debit card',wire:'Bank transfer or wire',app:'Payment app (Zelle, Venmo, Cash App, PayPal)',giftcards:'Gift cards',crypto:'Cryptocurrency',cash:'Cash or check',none:'I did not pay'};
     var paid=val(d,'paid'),amt=money(ph(d,'amount','amount lost'));
     var tips=[];
     if(paid==='card')tips.push('You paid by card: ask your card company to dispute the charge and to replace the card.');
     if(paid==='wire')tips.push('You paid by wire or bank transfer: ask your bank right away whether the transfer can be stopped or recalled. Speed matters.');
+    if(paid==='app')tips.push('You paid with a payment app: report it to the app right away and ask them to reverse the payment. For Zelle, contact your bank or credit union. If the app is linked to a card or bank account, tell that company too.');
     if(paid==='giftcards')tips.push('You paid with gift cards: contact the company that issued the cards right away, give them the card numbers and tell them it was a scam. They may be able to help, but success is not guaranteed.');
     if(paid==='crypto')tips.push('You paid with cryptocurrency: contact the app or exchange you used right away and report the transaction. Recovery is difficult, so report it quickly.');
     if(paid==='cash')tips.push('You paid with cash or a check: if it was a check, call your bank right away and ask whether it can be stopped. Cash is very hard to recover, but report it to the police and keep every detail. If you sent cash by mail, call the U.S. Postal Inspection Service at 1-877-876-2455 right away and ask them to try to stop the package.');
@@ -423,10 +428,10 @@ var SC=[
     var art=/^[aeiou]/i.test(fee)?'an':'a';
     var tenure=years?`I have been a customer ${years}.`:'';
     var yr=years?`, and mention that you have been a customer ${years}`:'';
-    var paras=[`I am writing to ask for a refund of ${art} ${fee} of ${amt} that was charged on ${when} to my account ending in ${last4}.`,(tenure+(why?' '+endp(why):'')).trim(),'I would appreciate it if you would refund this fee as a courtesy. I will do my best to avoid it in the future.','Please confirm in writing whether the fee will be refunded.'].filter(Boolean);
+    var paras=[`I am writing to ask for a refund of ${art} ${fee} of ${amt} that was charged ${onDay(when)} to my account ending in ${last4}.`,(tenure+(why?' '+endp(why):'')).trim(),'I would appreciate it if you would refund this fee as a courtesy. I will do my best to avoid it in the future.','Please confirm in writing whether the fee will be refunded.'].filter(Boolean);
     return {
       before:['Have your statement in front of you, with the fee circled.','Look at your last few statements. If fees are rare for you, say so on the call.','Decide what you will accept: a full refund or a partial one.'],
-      script:[`Say: "I see ${art} ${fee} of ${amt} on ${when} on my account ending in ${last4}. I would like to ask for a one-time courtesy refund."`,`Say briefly what happened${yr}.`,'If the first person says no, stay polite and ask: "Can a supervisor review this?"','Ask: "Is there an alert or a setting I can turn on so this does not happen again?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      script:[`Say: "I see ${art} ${fee} of ${amt} ${onDay(when)} on my account ending in ${last4}. I would like to ask for a one-time courtesy refund."`,`Say briefly what happened${yr}.`,'If the first person says no, stay polite and ask: "Can a supervisor review this?"','Ask: "Is there an alert or a setting I can turn on so this does not happen again?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
       letter:letter(d,{companyLabel:'Bank or credit union',addressLabel:'Bank address for customer letters',re:`Request to refund a fee, account ending in ${last4}`,to:'Dear Customer Service:',paras:paras}),
       after:['Check your next statement to see whether the refund appears.','If the bank says no, ask for the reason and ask what would prevent the fee in the future.',PROOF]
     };
@@ -473,7 +478,7 @@ var SC=[
     {k:'offer',label:'A lower price you have seen elsewhere (optional)',type:'textarea',hint:'For example: Another company offers the same service for $50 a month.'}
   ],
   build:function(d){
-    var service=ph(d,'service','what the bill is for'),price=money(ph(d,'price','what you pay each month')),years=tenureFor(val(d,'years')),offer=endp(val(d,'offer')),acct=val(d,'acct');
+    var service=noMy(ph(d,'service','what the bill is for')),price=money(ph(d,'price','what you pay each month').replace(/\s*(?:\/|per |a |each )\s*(?:month|mo)\.?$/i,'')),years=tenureFor(val(d,'years')),offer=endp(val(d,'offer')),acct=val(d,'acct');
     var acctPart=acct?` (account ${acct})`:'';
     var tenure=years?`I have been a customer ${years}. `:'';
     var paras=[`I am writing to ask you to review my ${service}${acctPart}. ${tenure}I currently pay ${price} per month.`,(offer?offer+' ':'')+'I would like to keep my service with you, and I am asking for a lower monthly price.','Please tell me, in writing, which lower-priced plans or discounts I qualify for (for example, discounts for seniors, veterans or automatic payment), what my total monthly bill would be with taxes and fees, and how long that price lasts.','Please reply within 14 days.'];
@@ -497,21 +502,22 @@ var SC=[
     {k:'companyAddress',label:'Address for appeals',type:'textarea',hint:'Original Medicare: the address is on the last page of your Medicare Summary Notice. A plan: look in the denial letter.'},
     {k:'medNo',label:'Medicare number',hint:'It is on your Medicare card. If you prefer, leave this blank and write it in by hand after you print.'},
     {k:'service',label:'What was denied?',hint:'For example: a doctor visit, a scan, medical equipment or a medicine.'},
-    {k:'serviceDate',label:'Date of the service'},
+    {k:'serviceDate',label:'Date of the service (leave blank if you have not had it yet)'},
     {k:'noticeDate',label:'Date on the notice'},
     {k:'claimNo',label:'Claim number (optional)'},
     {k:'reason',label:'Why do you think it should be covered?',type:'textarea',hint:'Your doctor can help with this. One or two plain sentences are enough.'}
   ],
   build:function(d){
-    var kind=val(d,'kind'),svc=ph(d,'service','what was denied'),sdate=ph(d,'serviceDate','date of the service'),ndate=ph(d,'noticeDate','date on the notice'),mno=val(d,'medNo')||'______________________',claim=val(d,'claimNo'),why=ph(d,'reason','why it should be covered');
+    var kind=val(d,'kind'),svc=ph(d,'service','what was denied'),ndate=ph(d,'noticeDate','date on the notice'),mno=val(d,'medNo')||'______________________',claim=val(d,'claimNo'),why=ph(d,'reason','why it should be covered');
     // First-level appeal names (medicare.gov): Original Medicare and Part D drug plans = redetermination; Medicare Advantage = reconsideration.
     var WHAT={original:'an appeal (a redetermination)',advantage:'an appeal (a reconsideration)',partd:'an appeal (a redetermination)'};
     var what=WHAT[kind]||('an appeal (a '+need('redetermination or reconsideration')+')');
     var isPlan=kind==='advantage'||kind==='partd';
-    var paras=[`I am requesting ${what} of the decision on my notice dated ${ndate}. I am appealing the following: ${svc}, provided on ${sdate}${claim?', claim number '+claim:''}.`,`My Medicare number is ${mno}.`,`I believe this should be covered because: ${endp(why)}`,'I am enclosing a copy of my notice with the items I am appealing circled, and other helpful information, such as a note from my doctor.','Please send your decision to me in writing.'];
+    var sd=val(d,'serviceDate'),sdate=sd?', provided '+onDay(sd):(isPlan?'':', provided on '+need('date of the service'));
+    var paras=[`I am requesting ${what} of the decision on my notice dated ${ndate}. I am appealing the following: ${svc}${sdate}${claim?', claim number '+claim:''}.`,`My Medicare number is ${mno}.`,`I believe this should be covered because: ${endp(why)}`,'I am enclosing a copy of my notice with the items I am appealing circled, and other helpful information, such as a note from my doctor.','Please send your decision to me in writing.'];
     return {
-      before:[`Find your Medicare Summary Notice (MSN) or your plan's denial letter. The deadline to appeal is printed on it. Write it on your calendar.`+(isPlan?' For a plan, the deadline is generally 65 days from the date on the denial notice.':''),'Circle the items you are appealing.','Have your Medicare number ready.'],
-      script:['Call 1-800-MEDICARE (1-800-633-4227). If you have a plan, call the member services number on your plan card instead.',`Say: "I received a notice dated ${ndate} that denied ${svc}. I want to appeal. What is the deadline, and where do I send my appeal?"`,isPlan?'Ask: "Is there a form I should use, and how do I send my appeal?" A plan may have its own form. Ask whether a letter like the one below is accepted.':'Ask: "Is there a form I should use?" For Original Medicare you can use the Redetermination Request Form (CMS-20027), or send a written request like the letter below.',`Ask your doctor's office to write a short note that explains why the service is needed. Send it with your appeal.`,'Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      before:[`Find your Medicare Summary Notice (MSN) or your plan's denial letter. The deadline to appeal is printed on it. Write it on your calendar.`+(isPlan?' For a plan, the deadline is generally 65 days from the date on the denial notice.':kind==='original'?' For Original Medicare, the deadline is generally 120 days from the day you get the notice.':''),'Circle the items you are appealing.','Have your Medicare number ready.'],
+      script:['Call 1-800-MEDICARE (1-800-633-4227). If you have a plan, call the member services number on your plan card instead.',`Say: "I received a notice dated ${ndate} that denied ${svc}. I want to appeal. What is the deadline, and where do I send my appeal?"`,isPlan?'Ask: "Is there a form I should use, and how do I send my appeal?" A plan may have its own form. Ask whether a letter like the one below is accepted. If waiting could seriously harm your health, ask for a fast (expedited) appeal. If the plan agrees it is urgent, or your doctor says so, it must decide within 72 hours.':'Ask: "Is there a form I should use?" For Original Medicare you can use the Redetermination Request Form (CMS-20027), or send a written request like the letter below.',`Ask your doctor's office to write a short note that explains why the service is needed. Send it with your appeal.`,'Write down the name of the person, the date and time, and the reference number (see the box below).'],
       letter:letter(d,{companyLabel:'Medicare contractor or plan',addressLabel:'Address for appeals',re:`Medicare appeal, Medicare number ${mno}`,to:'Dear Appeals Department:',paras:paras,encl:['Copy of my notice with the items circled','Note from my doctor (if available)']}),
       after:['Send your appeal before your deadline, and do not wait for the last day. If you miss it, you may still be able to file if you have a good reason, such as illness or an accident. Explain in your letter.','For Original Medicare, you will generally get a decision within 60 days after the Medicare contractor receives your appeal.',PROOF,'If the appeal is denied, the decision letter explains your next step. Your State Health Insurance Assistance Program (SHIP) gives free Medicare counseling. Ask 1-800-MEDICARE how to reach your local office.']
     };
@@ -543,7 +549,7 @@ var SC=[
       'Be careful of callers or texts that offer "credit card loss protection" for a fee, or that claim to be from a "security department" and ask for your account number. These are scams. Federal law already protects you from unauthorized credit card use.',
       'Write down the name of the person, the date and time, and the reference number (see the box below).'
     ];
-    var paras=[`I am writing to confirm that my card ending in ${last4} was lost or stolen.`,`I noticed that it was missing on ${noticed}. I first reported it to you on ${reported}.`,'Please block this card, send me a replacement with a new number, and remove any charges that I did not make. Please tell me in writing what you find.','Please confirm in writing that you received this letter.'];
+    var paras=[`I am writing to confirm that my card ending in ${last4} was lost or stolen.`,`I noticed that it was missing ${onDay(noticed)}. I first reported it to you ${onDay(reported)}.`,'Please block this card, send me a replacement with a new number, and remove any charges that I did not make. Please tell me in writing what you find.','Please confirm in writing that you received this letter.'];
     return {
       before:['Make a list of what was in your wallet: cards, licenses, your Medicare card, checks.','Find your latest statements. They list the phone numbers to call.','Think about when and where you last saw it.'],
       scriptTitle:'Do these now, in order',
@@ -741,7 +747,7 @@ var SC=[
     var REL={spouse:'the surviving spouse of',child:'the child of',parent:'the parent of',sibling:'the brother or sister of',other:'a family member of'};
     var rel=REL[val(d,'relation')];
     var who=rel?`I am ${rel} ${person}.`:`I am ${need('who you are to this person')}.`;
-    var paras=[`I am writing to let you know that ${person} died on ${dd}.${acct?' The account or policy number is '+nodot(acct)+'.':''}`,who,'Please note this on the account. Please tell me what documents you need from me, what I must do to close or transfer the account, and whether any amount is due or owed.','I am enclosing a copy of the death certificate. Please tell me if you need a certified copy.','Please confirm in writing that you received this letter.'];
+    var paras=[`I am writing to let you know that ${person} died ${onDay(dd)}.${acct?' The account or policy number is '+nodot(acct)+'.':''}`,who,'Please note this on the account. Please tell me what documents you need from me, what I must do to close or transfer the account, and whether any amount is due or owed.','I am enclosing a copy of the death certificate. Please tell me if you need a certified copy.','Please confirm in writing that you received this letter.'];
     return {
       beforeTitle:'Before you write',
       before:['Ask the funeral home to order several certified copies of the death certificate. Many offices ask to see one.','Make a list of the companies the person dealt with: banks, insurers, pension offices, credit cards, utilities and phone companies.','Look through recent mail and statements for account numbers.'],

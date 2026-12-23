@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperwork Fixer</title>
+<meta name="description" content="Pick your problem, fill in a few boxes, and get a phone script and a letter you can print. Free. Nothing you type leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paperwork Fixer: free phone scripts and letters for US paperwork problems">
+<meta property="og:description" content="Pick your problem, fill in a few boxes, and get a phone script and a letter you can print. Nothing you type leaves your device.">
+<style>
+/* Layout: one calm column. Big tiles to pick a problem, a short form, then the letter shown as a sheet of paper on a desk-coloured ground. */
+:root{
+ --bg:#e8edf3;--card:#ffffff;--ink:#111827;--muted:#394150;
+ --edge:#1b2433;--line:#5b6472;--accent:#0b3d91;--on-accent:#ffffff;
+ --hover:#f1f5fb;--field-bg:#ffffff;--focus:#b45309;
+ --warn-bg:#fff1c2;--warn-line:#8a5a00;
+ --paper:#ffffff;--paper-ink:#111111;
+ --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ --font-letter:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"]){--bg:#10141b;--card:#1a2029;--ink:#f2f4f8;--muted:#c9cfda;--edge:#8f9ab0;--line:#98a2b3;--accent:#9cc0ff;--on-accent:#08142b;--hover:#222a36;--field-bg:#0d1118;--focus:#ffc233;--warn-bg:#3b2f0b;--warn-line:#e3aa2c;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#10141b;--card:#1a2029;--ink:#f2f4f8;--muted:#c9cfda;--edge:#8f9ab0;--line:#98a2b3;--accent:#9cc0ff;--on-accent:#08142b;--hover:#222a36;--field-bg:#0d1118;--focus:#ffc233;--warn-bg:#3b2f0b;--warn-line:#e3aa2c;color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:125%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--font-ui)}
+.wrap{max-width:39rem;margin:0 auto;overflow-wrap:anywhere;padding-block:.8rem 2.4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{font-size:1.7rem;line-height:1.15;margin:.6rem 0 .3rem;text-wrap:balance}
+header p{margin:0 0 .8rem;color:var(--muted)}
+h2{font-size:1.3rem;line-height:1.25;margin:1rem 0 .5rem;text-wrap:balance}
+h3{font-size:1.1rem;margin:1.1rem 0 .3rem}
+.tile{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;text-align:left;background:var(--card);color:inherit;border:2px solid var(--edge);border-radius:12px;padding:.7rem .9rem;margin:0 0 .6rem;font:inherit;cursor:pointer;min-height:3.2rem}
+.tile .tt{display:block;min-width:0}
+.tile strong{display:block;font-size:1.1rem}
+.tile .bl{display:block;color:var(--muted);font-size:.9rem}
+.tile .go{flex:none;font-size:1.8rem;line-height:1;color:var(--accent)}
+.tile:hover{background:var(--hover)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+h3.grp{font-size:1.05rem;margin:1.4rem 0 .5rem;padding-bottom:.2rem;border-bottom:2px solid var(--line)}
+.field{margin:0 0 .9rem}
+.picked{color:var(--ink);font-weight:700;margin:.3rem 0 0}
+label{display:block;font-weight:700;margin-bottom:.2rem}
+.hint{display:block;color:var(--muted);font-size:.85rem;margin:0 0 .3rem}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field-bg);border:2px solid var(--line);border-radius:8px;padding:.6rem}
+textarea{min-height:4.8rem;resize:vertical}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:.7rem 1.1rem;min-height:2.8rem;cursor:pointer;border:2px solid var(--accent)}
+.primary{background:var(--accent);color:var(--on-accent)}
+.secondary{background:var(--card);color:var(--accent)}
+.link{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;padding:.5rem 0;cursor:pointer;min-height:2.4rem}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:.3rem .9rem .8rem;margin:0 0 .8rem}
+.card h2{margin-top:.6rem}
+.card ul,.card ol{padding-left:1.3rem;margin:.4rem 0}
+.card li{margin:0 0 .5rem}
+.letter{font-family:var(--font-letter);font-size:.95rem;line-height:1.5;white-space:pre-wrap;color:var(--paper-ink);background:var(--paper);border:2px dashed var(--line);border-radius:8px;padding:.8rem;overflow-wrap:anywhere}
+.writedown{border:2px solid var(--line);border-radius:8px;padding:.5rem .7rem;margin-top:.5rem}
+.writedown p{margin:.4rem 0}
+.warn{background:var(--warn-bg);color:var(--ink);border:2px solid var(--warn-line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0}
+#urgent{border-width:3px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
+.status{margin-top:.5rem;font-weight:700}
+.steps{margin:0 0 .9rem;padding-left:1.3rem;color:var(--muted)}
+footer{margin-top:1.4rem;color:var(--muted);font-size:.85rem}
+footer a{color:var(--accent);font-weight:700}
+#group{border-top:2px solid var(--line);padding-top:.7rem;color:var(--ink)}
+[hidden]{display:none!important}
+@page{margin:.8in}
+@media print{
+ html:root:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#222;--edge:#000;--line:#555;--accent:#000;--paper:#fff;--paper-ink:#000;color-scheme:light}
+ html{font-size:12pt}
+ header,footer,#home,#formView,.noprint{display:none!important}
+ .wrap{max-width:none;padding:0}
+ .card{border:0;padding:0;margin:0 0 14pt}
+ .letter{border:0;padding:0;font-size:1rem;line-height:1.3}
+ #letterTitle{display:none!important}
+ body[data-print="letter"] .sec-other{display:none!important}
+ .writedown,li{break-inside:avoid}
+ body:not([data-print="letter"]) #secLetter{break-before:page;break-after:page}
+}
+</style>
+</head>
+<body data-print="">
+<div class="wrap">
+<header>
+<h1>Paperwork Fixer</h1>
+<p>Pick your problem. Fill in a few boxes. Get a phone script and a letter you can print.</p>
+<p class="hint" id="aiNote">Written with the help of artificial intelligence. Key facts, phone numbers and forms were checked against official government websites. Not legal advice. Not affiliated with any government agency.</p>
+</header>
+<noscript><p class="warn">This page needs JavaScript. Please open it in a regular web browser.</p></noscript>
+<main>
+<section id="home">
+<ol class="steps"><li>Pick your problem.</li><li>Fill in the boxes. Leave blank what you do not know.</li><li id="step3">Print or copy your letter, and use the phone script.</li></ol>
+<h2>What do you need help with?</h2>
+<div id="tiles"></div>
+</section>
+
+<section id="formView" hidden>
+<button type="button" class="link" id="backHome">&larr; Back to the list</button>
+<h2 id="formTitle" tabindex="-1"></h2>
+<p id="formIntro"></p>
+<form id="theForm" novalidate>
+<div id="fields"></div>
+<button type="submit" class="btn primary">Make my phone script and letter</button>
+</form>
+</section>
+
+<section id="resultView" hidden>
+<button type="button" class="link noprint" id="backForm">&larr; Change my answers</button>
+<h2 id="resultTitle" class="noprint" tabindex="-1">Your phone script and letter</h2>
+<div id="warn" class="warn noprint" hidden></div>
+<div id="urgent" class="warn sec-other" hidden></div>
+<div class="card sec-other" id="secBefore"><h2 id="beforeTitle">Before you call</h2><ul id="beforeList"></ul></div>
+<div class="card sec-other" id="secScript"><h2 id="scriptTitle">What to say on the phone</h2><ol id="scriptList"></ol>
+<div class="writedown" id="writedown"><strong>Write down while you talk:</strong><p>Name or ID of the person: ______________________</p><p>Date and time: ______________________</p><p>Reference number: ______________________</p><p>What they promised: ______________________</p></div></div>
+<div class="card" id="secLetter"><h2 id="letterTitle">Your letter</h2><div class="letter" id="letterText"></div>
+<div class="row noprint"><button type="button" class="btn primary" id="printLetter">Print the letter</button><button type="button" class="btn secondary" id="copyLetter">Copy the letter</button></div>
+<p class="hint noprint" id="printTip" hidden></p>
+<div class="status noprint" id="copyStatus" role="status"></div></div>
+<div class="card sec-other" id="secAfter"><h2 id="afterTitle">After you send it</h2><ul id="afterList"></ul></div>
+<div class="card sec-other" id="secMail"><h2>How to mail your letter with proof of delivery</h2><ol id="mailList"><li>Print the letter and sign it. Make a copy for yourself. Put the letter and copies of your papers (never the originals) in an envelope.</li><li>In the middle of the envelope, write the name and address of the company, agency or office you are writing to. It is the address under the date on your letter. Write your own name and address in the upper left corner.</li><li>Take the envelope to the counter at a Post Office. Ask for "Certified Mail" and a "Return Receipt". You must ask for the Return Receipt when you mail the letter. You cannot add it later. The clerk adds the postage and fees and tells you the total.</li><li>The clerk gives you a mailing receipt. Keep it with your copy of the letter. The tracking number on it lets you see at usps.com when the letter was delivered.</li><li>The Return Receipt comes back to you on a card in the mail or by email. It shows who signed for the letter and when. Keep it with your copy.</li></ol></div>
+<div class="row noprint"><button type="button" class="btn secondary" id="printAll">Print everything</button><button type="button" class="btn secondary" id="startOver">Start over</button></div>
+</section>
+</main>
+<footer>
+<p id="group"><strong>Made for our Facebook page.</strong> Did it help? Is there another kind of paperwork you would like help with? Tell us there: <a href="https://www.facebook.com/p/OvalWire-61561333851639/" target="_blank" rel="noopener noreferrer">Open our Facebook page</a>. You can also follow us on Telegram: <a href="https://t.me/OwalWire" target="_blank" rel="noopener noreferrer">Open our Telegram channel</a>. Please do not post your Social Security, Medicare, bank or card numbers, or photos of your papers, on Facebook or Telegram.</p>
+<p>Paperwork Fixer gives plain-language templates and checklists. It is not a law firm or a lawyer, and it is not legal, financial, tax or medical advice. It cannot promise any result. Rules and deadlines vary, so always check the deadline printed on your bill, statement or notice.</p>
+<p>Not affiliated with or endorsed by the Social Security Administration, the IRS, the Department of Veterans Affairs, Medicare or any other government agency, bank or company.</p>
+<p>The text was written with the help of artificial intelligence. Key facts, phone numbers and forms were checked against official government websites, but the text has not been reviewed by a lawyer.</p>
+<p id="checked">Updated December 23, 2026. Main rules and phone numbers re-checked in December 2026. They change, so check the date and the number on your own notice.</p>
+<p id="footNote">Everything you type stays on your device. This page does not save or send anything.</p>
+</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var IS_FILE=true;
+var IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram/i.test(navigator.userAgent||'');   // opened inside the Facebook or Instagram app
+document.body.setAttribute('data-print','');
+function today(){return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});}
+var missing=new Set();
+function val(d,k){return String(d[k]||'').trim();}
+function ph(d,k,label){var x=val(d,k);if(x)return x;missing.add(label);return '['+label+']';}
+function need(label){missing.add(label);return '['+label+']';}
+// "4800" -> "$4,800.00", "$12.5" -> "$12.50". Anything else (words, [placeholders]) is left as typed.
+function money(s){
+  s=String(s==null?'':s).trim();
+  var m=/^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?:\s*(?:dollars?|usd))?$/i.exec(s);
+  if(!m)return s;
+  var whole=m[1].replace(/,/g,'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return '$'+whole+'.'+((m[2]||'.').slice(1)+'00').slice(0,2);
+}
+// Make typed text end like a sentence, so the next sentence never glues on: "arrived broken" -> "arrived broken."
+function endp(s){
+  s=String(s==null?'':s).trim().replace(/[\s,;:–—-]+$/,'');
+  if(!s)return s;
+  return /[.!?]["'”’)\]]*$/.test(s)?s:s+'.';
+}
+// Strip trailing punctuation from a short answer that the template follows with its own period.
+function nodot(s){return String(s==null?'':s).trim().replace(/[\s.,;:!?]+$/,'');}
+// "on May 3", but "yesterday" or "two days ago" take no "on".
+function onDay(x){return /^(?:yesterday|today|tonight|this |last |about |around |on )|\bago$/i.test(x)?x:'on '+x;}
+// The template already says "my": "my gym membership" -> "gym membership".
+function noMy(x){return x.replace(/^(?:my|our)\s+/i,'');}
+// A short typed answer (one line): drop a stray ending . , ; : so the template's own punctuation never doubles
+// ("ACC-778899." -> "ACC-778899"). Keeps the period of an abbreviation or an initial: "Jr.", "Inc.", "Robert J."
+function cleanShort(s){
+  s=String(s==null?'':s).trim().replace(/\s+/g,' ').replace(/[\s,;:]+$/,'');
+  var m=/\.+$/.exec(s);
+  if(!m)return s;
+  var body=s.slice(0,s.length-m[0].length).replace(/[\s,;:]+$/,'');
+  var last=(/(\S+)$/.exec(body)||['',''])[1];
+  if(m[0].length===1&&/^(?:[A-Za-z]|(?:[A-Za-z]\.)+[A-Za-z]|Jr|Sr|Inc|Ltd|Co|Corp|Mr|Mrs|Ms|Dr|St|Mt|Ave|Blvd|Dept|No)$/i.test(last))return body+'.';
+  return body;
+}
+// "How long have you been a customer?" -> the words that follow "I have been a customer":
+// "12" -> "for 12 years", "1" -> "for 1 year", "12 years" -> "for 12 years", "since 2014" -> "since 2014".
+function tenureFor(s){
+  s=nodot(s);
+  if(!s)return '';
+  if(/^(?:19|20)\d\d$/.test(s))return 'since '+s;   // a year, not a number of years: "2014" -> "since 2014"
+  if(/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? (?:19|20)\d\d$/i.test(s))return 'since '+s;
+  var lc1=function(x){return /^[A-Z][a-z]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;};  // "About 12 years" -> "about 12 years"
+  if(/^\d+(?:\.\d+)?$/.test(s))return 'for '+s+(s==='1'?' year':' years');
+  if(/^(?:since|for)\b/i.test(s))return lc1(s);
+  return 'for '+lc1(s);
+}
+// The same name twice in a row ("Social Security Administration" typed by the page, and again as the first line of the address copied from the notice).
+function sameName(a,b){var n=function(x){return String(x==null?'':x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();};return !!n(a)&&n(a)===n(b);}
+// Final clean-up of generated text: a doubled period ("Inc..") becomes one.
+function tidy(t){return String(t).replace(/([^.])\.\.(?!\.)/g,'$1.');}
+// Dates typed in the usual US ways -> a day number (UTC), or null when we cannot read it.
+var MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDay(s){
+  s=String(s||'').trim().replace(/\s+/g,' ');
+  var m,y,mo,da;
+  if((m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})$/.exec(s))){mo=+m[1]-1;da=+m[2];y=+m[3];}
+  else if((m=/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/.exec(s))){y=+m[1];mo=+m[2]-1;da=+m[3];}
+  else if((m=/^([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/.exec(s))){mo=MON[m[1].slice(0,3).toLowerCase()];da=+m[2];y=+m[3];}
+  else if((m=/^(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]{3,9})\.?,? (\d{4})$/.exec(s))){da=+m[1];mo=MON[m[2].slice(0,3).toLowerCase()];y=+m[3];}
+  else return null;
+  if(y<100)y+=2000;
+  if(mo===undefined||y<2000||y>2100||da<1||da>31)return null;
+  var t=Date.UTC(y,mo,da),dt=new Date(t);
+  if(dt.getUTCMonth()!==mo||dt.getUTCDate()!==da)return null;
+  return Math.round(t/86400000);
+}
+function todayNum(){var n=new Date();return Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);}
+function fmtDay(n){return new Date(n*86400000).toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});}
+function addr(d,k,label){var x=val(d,k);if(!x){missing.add(label);return ['['+label+']'];}return x.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);}
+
+function letter(d,o){
+  var L=[];
+  L.push(ph(d,'yourName','Your name'));
+  addr(d,'yourAddress','Your street address, city, state, ZIP').forEach(function(x){L.push(x);});
+  if(val(d,'yourPhone'))L.push(val(d,'yourPhone'));
+  L.push('',today(),'');
+  var cn=ph(d,'companyName',o.companyLabel||'Company name');
+  var ca=addr(d,'companyAddress',o.addressLabel||'Company mailing address');
+  if(!ca.slice(0,3).some(function(x){return sameName(x,cn);}))L.push(cn);   // no repeat if the typed address already has the name
+  ca.forEach(function(x){L.push(x);});
+  L.push('','RE: '+o.re,'',o.to,'');
+  o.paras.forEach(function(p){L.push(p,'');});
+  L.push('Sincerely,','','',ph(d,'yourName','Your name'));
+  if(o.encl&&o.encl.length)L.push('','Enclosures: '+o.encl.join('; '));
+  return L.join('\n');
+}
+
+var YOU=[
+  {k:'yourName',label:'Your full name',ac:'name'},
+  {k:'yourAddress',label:'Your mailing address',type:'textarea',hint:'Street, city, state and ZIP. Press Enter to start a new line.',ac:'street-address'},
+  {k:'yourPhone',label:'Your phone number (optional)',ac:'tel'}
+];
+var PROOF='Send the letter with proof of delivery. The Post Office calls this Certified Mail with a Return Receipt, and the steps are at the bottom of this page. Keep a copy.';
+
+var SC=[
+{
+  id:'charge',title:"A charge I don't recognize",blurb:'Dispute a charge on your credit or debit card.',
+  intro:'You will get a phone script and a letter to your bank or card company.',
+  fields:[
+    {k:'companyName',label:'Bank or card company',hint:'The name on your card or statement.'},
+    {k:'companyAddress',label:'Address for billing errors',type:'textarea',hint:'Look on your statement for "billing errors" or "disputes". It is often different from the address where you send payments.'},
+    {k:'last4',label:'Last 4 digits of your card',inputmode:'numeric',maxlength:4},
+    {k:'merchant',label:'Name of the charge on your statement'},
+    {k:'amount',label:'Amount of the charge ($)',inputmode:'decimal'},
+    {k:'chargeDate',label:'Date of the charge'},
+    {k:'reason',label:'What happened?',type:'select',blank:true,options:[['unauth','I did not make or approve this charge'],['amount','I was charged the wrong amount'],['twice','I was charged twice for the same purchase'],['never','I paid for something I never received']]},
+    {k:'details',label:'Anything else to add (optional)',type:'textarea'}
+  ],
+  build:function(d){
+    var last4=ph(d,'last4','last 4 digits'),amt=money(ph(d,'amount','amount')),merch=ph(d,'merchant','name of the charge'),when=ph(d,'chargeDate','date of the charge');
+    var R={unauth:'I did not make or approve this charge.',amount:'I was charged an amount different from what I agreed to pay.',twice:'I was charged twice for the same purchase.',never:'I paid for goods or services that I never received.'};
+    var rk=R[val(d,'reason')]?val(d,'reason'):'',why=rk?R[rk]:need('what happened'),extra=val(d,'details');
+    var script=[
+      `Call the phone number on the back of your card. Say: "I need to dispute a charge on my account ending in ${last4}. The charge is ${amt} from ${merch} ${onDay(when)}."`,
+      `Give your reason: "${why}"`
+    ];
+    if(rk==='unauth')script.push('Ask: "Please close this card and send me a new one, so this cannot happen again."');
+    script.push('Ask: "Is this now a formal dispute? What is my reference number? When and how will I hear the result?"','Ask: "What address should I send my written dispute to?" Use that address on your letter if it is different.','Write down the name of the person, the date and time, and the reference number (see the box below).');
+    var paras=[`I am writing to dispute a charge on my account ending in ${last4}.`,`Charge: ${amt} from ${merch} ${onDay(when)}.`,why+(extra?' '+endp(extra):''),({amount:'Please investigate this charge and correct it to the amount I agreed to pay.',twice:'Please investigate these charges and remove the duplicate one.'}[rk]||'Please investigate this charge and remove it from my account.')+' Please make sure I am not charged interest or fees on the disputed amount while you investigate, and send me the result of your investigation in writing.','Please confirm in writing that you received this letter.'];
+    return {
+      before:['Have your statement in front of you, with the charge circled.','Ask your family whether anyone used your card. A quick check can save you the whole process.','Check whether the charge is a renewal, or a store that uses a different name for billing.'],
+      script:script,
+      letter:letter(d,{companyLabel:'Bank or card company',addressLabel:'Address for billing errors',re:`Billing error on account ending in ${last4}`,to:'Dear Billing Disputes Department:',paras:paras,encl:['Copy of my statement with the charge circled']}),
+      after:['Send the letter right away. For a credit or debit card, the law says your notice must reach the company within 60 days after the statement that first showed the charge was sent. Some card companies allow more time, but do not count on it. Look on your statement for the dispute address and instructions.',PROOF,'Keep paying the undisputed part of your bill on time.','If you hear nothing in 14 days, call again and give your reference number.']
+    };
+  }
+},
+{
+  id:'cancel',title:'Cancel a subscription or membership',blurb:'Stop the billing and get it in writing.',
+  intro:'You will get a phone script and a cancellation letter.',
+  fields:[
+    {k:'companyName',label:'Company name'},
+    {k:'companyAddress',label:'Company address',type:'textarea',hint:'Look on a bill or on the company website.'},
+    {k:'service',label:'What are you canceling?',hint:'For example: gym membership, magazine, streaming service.'},
+    {k:'acct',label:'Account or member number (optional)'},
+    {k:'last4',label:'Card or bank account ending in (optional)',inputmode:'numeric',maxlength:4}
+  ],
+  build:function(d){
+    var service=noMy(ph(d,'service','what you are canceling')),acct=val(d,'acct'),l4=val(d,'last4');
+    var acctPart=acct?` (account number ${acct})`:'';
+    var pay=l4?`my card or bank account ending in ${l4}`:'my card or bank account';
+    var paras=[`Please cancel my ${service}${acctPart}, effective immediately.`,`Do not renew it, and do not charge ${pay} again for this or any related service.`,'Please send me written confirmation of the cancellation, including the date of my last charge.','If I am charged after today, I will ask my card company or bank to dispute the charge.'];
+    return {
+      before:['Find your account number on a recent bill or email.','Look at your statement to see how much you are charged and how often.','Check your sign-up papers for any notice period or cancellation fee.'],
+      script:[`Say: "I want to cancel my ${service}${acctPart}. Please do not offer me discounts or other deals."`,'If they say you must cancel online or by mail, ask: "Please note on my account that I asked to cancel today, and tell me exactly how to finish canceling."','Ask for a cancellation confirmation number, and for a confirmation by email or letter.','Ask: "What is the date of my last charge?"','Write down the name of the person, the date and time, and the confirmation number (see the box below).'],
+      letter:letter(d,{companyLabel:'Company name',re:`Cancellation of ${service}${acct?', account '+acct:''}`,to:'Dear Customer Service:',paras:paras}),
+      after:['Check your next statement. If a charge appears after you canceled, call your card company or bank and dispute it. Give them your confirmation number.','Keep your confirmation until you have seen a statement without the charge.',PROOF]
+    };
+  }
+},
+{
+  id:'refund',title:'Get a refund',blurb:'For something broken, wrong or never delivered.',
+  intro:'You will get a phone script and a refund request letter.',
+  fields:[
+    {k:'companyName',label:'Company or store name'},
+    {k:'companyAddress',label:'Company address',type:'textarea',hint:'Look on the receipt, the box or the company website.'},
+    {k:'item',label:'What did you buy?'},
+    {k:'orderNo',label:'Order or receipt number (optional)'},
+    {k:'purchaseDate',label:'Date you bought it'},
+    {k:'amount',label:'Amount you paid ($)',inputmode:'decimal'},
+    {k:'problem',label:'What is wrong?',type:'textarea',hint:'Write one or two plain sentences.'},
+    {k:'want',label:'What do you want?',type:'select',options:[['full','A full refund'],['partial','A partial refund'],['replace','A replacement']]}
+  ],
+  build:function(d){
+    var item=ph(d,'item','what you bought'),date=ph(d,'purchaseDate','date you bought it'),amt=money(ph(d,'amount','amount')),problem=ph(d,'problem','what is wrong'),order=val(d,'orderNo');
+    var W={full:'a full refund',partial:'a partial refund',replace:'a replacement'};
+    var want=W[val(d,'want')]||W.full;
+    var orderPart=order?` (order or receipt ${order})`:'';
+    var paras=[`I am writing to request ${want} for ${item}, which I bought ${onDay(date)} for ${amt}${orderPart}.`,`The problem: ${endp(problem)}`,'Please reply within 14 days to tell me how you will resolve this. If you need me to return anything, please tell me how.','Thank you for your help.'];
+    return {
+      before:['Gather your receipt or order number, and photos of the problem.','Read the return policy on the receipt or the website, and note any time limits.','Decide in advance what you will accept: a full refund, a partial refund or a replacement.'],
+      script:[`Say: "I bought ${item} ${onDay(date)} for ${amt}. The problem is: ${endp(problem)} I would like ${want}."`,'Ask: "What is your return or refund policy, and what do you need from me?"','If they say no, ask: "Who can I speak to about this, or where can I send a written request?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Company or store name',re:`${({full:'Refund request',partial:'Partial refund request',replace:'Replacement request'})[val(d,'want')]||'Refund request'}${order?', order '+order:''}`,to:'Dear Customer Service:',paras:paras}),
+      after:[PROOF,'If you get no answer in 14 days, call again or write a second time, and mention the date of this letter.','If you paid by card and the company does not respond, you can ask your card company about disputing the charge. Check the deadline on your statement.']
+    };
+  }
+},
+{
+  id:'medical',title:"A medical bill I don't understand",blurb:'Ask for an itemized bill and a hold on collections.',
+  intro:'You will get a phone script and a letter to the billing office.',
+  fields:[
+    {k:'companyName',label:'Doctor, hospital or clinic'},
+    {k:'companyAddress',label:'Billing office address',type:'textarea',hint:'Look on the bill.'},
+    {k:'acct',label:'Account or patient number'},
+    {k:'serviceDate',label:'Date of the visit or service'},
+    {k:'amount',label:'Amount billed ($)',inputmode:'decimal'},
+    {k:'insurer',label:'Your insurance company (optional)'},
+    {k:'issue',label:'What is the problem?',type:'select',blank:true,options:[['understand',"I don't understand the bill"],['notreceived','I think I was charged for something I did not receive'],['insurance','I think my insurance should have paid this'],['high','The amount seems too high']]}
+  ],
+  build:function(d){
+    var acct=ph(d,'acct','account number'),date=ph(d,'serviceDate','date of service'),amt=money(ph(d,'amount','amount billed')),insurer=val(d,'insurer')||'my insurance company';
+    var I={understand:'I do not understand the charges on this bill.',notreceived:'I believe I was charged for a service I did not receive.',insurance:'I believe my insurance should have covered this charge.',high:'The amount billed seems higher than it should be.'};
+    var issue=I[val(d,'issue')]||'I have questions about this bill and would like to review the charges.';
+    var paras=[`I am writing about my account ${acct}, for services ${onDay(date)}. The amount billed is ${amt}.`,issue,`Please send me an itemized statement that lists every service, its billing code, its date and its charge. Please also tell me whether ${insurer} was billed, and what was paid or denied.`,'While I review this, please place my account on hold and do not send it to collections or report it to a credit bureau.','Please confirm in writing that you received this request.'];
+    return {
+      before:["Find your insurer's Explanation of Benefits (EOB) for this service. It is not a bill: it shows what insurance paid and what you may owe.",'Put the bill and the EOB side by side. Mark anything that does not match.','Have the account number and the date of service ready.'],
+      script:[`Say: "I have a bill for ${amt} on account ${acct}, for services ${onDay(date)}. I need an itemized bill with billing codes."`,'Ask: "Was my insurance billed? What did they pay or deny?"','Ask: "Please put my account on hold so it does not go to collections while I review it. Can you note that on the account?"','Ask: "Do you offer financial assistance or a payment plan?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Doctor, hospital or clinic',addressLabel:'Billing office address',re:`Request for itemized bill, account ${acct}`,to:'Dear Billing Department:',paras:paras}),
+      after:['Do not ignore the bill. Ask for the hold in writing (the letter does this) and keep the proof.','When the itemized bill arrives, compare it with the EOB line by line. Mark anything you do not recognize.','If insurance should have paid, call your insurer with the claim number and ask them to review it.',PROOF]
+    };
+  }
+},
+{
+  id:'denial',title:'My insurance denied a claim',blurb:'Ask for a review (an appeal) in writing.',
+  intro:'You will get a phone script and an appeal letter.',
+  fields:[
+    {k:'companyName',label:'Insurance company'},
+    {k:'companyAddress',label:'Address for appeals',type:'textarea',hint:'Look in your denial letter for the appeals address and the deadline to appeal.'},
+    {k:'policy',label:'Policy or member number'},
+    {k:'claimNo',label:'Claim number'},
+    {k:'denialDate',label:'Date on the denial letter'},
+    {k:'service',label:'What was denied?',hint:'For example: an MRI scan, a hospital stay, a medicine.'},
+    {k:'reason',label:'Reason given in the denial (optional)',type:'textarea'}
+  ],
+  build:function(d){
+    var policy=ph(d,'policy','policy or member number'),claim=ph(d,'claimNo','claim number'),dDate=ph(d,'denialDate','date of denial letter'),service=ph(d,'service','what was denied'),reason=val(d,'reason');
+    var paras=[`I am requesting an internal appeal of your decision dated ${dDate}, which denied ${service}. My policy or member number is ${policy}, and the claim number is ${claim}.`,(reason?`The reason given for the denial was: ${endp(reason)} `:'')+'I disagree with this decision and ask you to reconsider it.','Please send me, in writing: the specific reason for the denial; the policy provisions or guidelines used to make the decision; and the steps and deadlines for any further appeal.','I am enclosing a copy of your denial letter and supporting records. Please review them and approve this claim.','Please confirm in writing that you received this appeal.'];
+    return {
+      before:['Have the denial letter in front of you. Find the appeal deadline printed on it, and write it on your calendar. Health plans generally give you 180 days.',"Ask your doctor's office for a short letter that explains why the service is needed.",'Gather your policy number, your claim number and any records about the service.'],
+      script:[`Say: "I received a denial for claim ${claim}, dated ${dDate}. I want to appeal it."`,'Ask: "What is the exact deadline to appeal? Is there a form I must use? What address should I send it to?"','Ask: "Can my doctor ask for a peer-to-peer review with the person who made the decision?"','If waiting could seriously harm your health, ask for an expedited (urgent) appeal. A health plan must decide it within 72 hours, and you can ask for an external review at the same time.','Ask: "What documents would help my case?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Insurance company',addressLabel:'Address for appeals',re:`Appeal of denial, claim ${claim}, policy ${policy}`,to:'Dear Appeals Department:',paras:paras,encl:['Copy of the denial letter','Letter from my doctor (if available)','Other supporting records']}),
+      after:['Send the appeal before the deadline, in a way that gives you proof of delivery. Keep a copy.','If you do not get a written reply in 14 days, call again and give your reference number.','If the appeal is denied, ask in writing what your next steps are, including any independent review. The denial letter should explain this.','Keep every letter and note in one folder.']
+    };
+  }
+},
+{
+  id:'scam',title:'I think I was scammed',blurb:'What to do in the first hour, and a fact sheet to give your bank.',
+  intro:'You will get a list of steps in the right order, and a fact sheet you can read to your bank or the police.',
+  aboutTitle:'About what happened',
+  youFields:[{k:'yourName',label:'Your name (optional)',ac:'name'}],
+  fields:[
+    {k:'when',label:'When did it happen?'},
+    {k:'how',label:'How did they contact you?',type:'select',blank:true,options:[['phone','Phone call'],['text','Text message'],['email','Email'],['web','Website or social media'],['mail','Mail'],['person','In person'],['other','Other']]},
+    {k:'contact',label:'Their phone number, email, website or name (if you have it)',type:'textarea'},
+    {k:'amount',label:'How much money did you lose ($)? Put 0 if none.',inputmode:'decimal'},
+    {k:'paid',label:'How did you pay?',type:'select',blank:true,options:[['card','Credit or debit card'],['wire','Bank transfer or wire'],['app','Payment app (Zelle, Venmo, Cash App, PayPal)'],['giftcards','Gift cards'],['crypto','Cryptocurrency'],['cash','Cash or check'],['none','I did not pay']]},
+    {k:'story',label:'What did they say or do?',type:'textarea',hint:'A few plain sentences are enough.'}
+  ],
+  build:function(d){
+    var HOW={phone:'Phone call',text:'Text message',email:'Email',web:'Website or social media',mail:'Mail',person:'In person',other:'Other'};
+    var PAID={card:'Credit or debit card',wire:'Bank transfer or wire',app:'Payment app (Zelle, Venmo, Cash App, PayPal)',giftcards:'Gift cards',crypto:'Cryptocurrency',cash:'Cash or check',none:'I did not pay'};
+    var paid=val(d,'paid'),amt=money(ph(d,'amount','amount lost'));
+    var tips=[];
+    if(paid==='card')tips.push('You paid by card: ask your card company to dispute the charge and to replace the card.');
+    if(paid==='wire')tips.push('You paid by wire or bank transfer: ask your bank right away whether the transfer can be stopped or recalled. Speed matters.');
+    if(paid==='app')tips.push('You paid with a payment app: report it to the app right away and ask them to reverse the payment. For Zelle, contact your bank or credit union. If the app is linked to a card or bank account, tell that company too.');
+    if(paid==='giftcards')tips.push('You paid with gift cards: contact the company that issued the cards right away, give them the card numbers and tell them it was a scam. They may be able to help, but success is not guaranteed.');
+    if(paid==='crypto')tips.push('You paid with cryptocurrency: contact the app or exchange you used right away and report the transaction. Recovery is difficult, so report it quickly.');
+    if(paid==='cash')tips.push('You paid with cash or a check: if it was a check, call your bank right away and ask whether it can be stopped. Cash is very hard to recover, but report it to the police and keep every detail. If you sent cash by mail, call the U.S. Postal Inspection Service at 1-877-876-2455 right away and ask them to try to stop the package.');
+    var script=['Stop. Do not send more money or information, and do not answer more calls or messages from them.','Call your bank or card company at the number on the back of your card. Say: "I think I have been the victim of fraud. Please help me stop any payments and secure my accounts."'].concat(tips,['Change the passwords of any account the scammer may have seen, starting with your email and your bank. Use a different password for each.','If you shared your Social Security number or other ID details, consider placing a fraud alert or a credit freeze with the credit bureaus (Equifax, Experian and TransUnion). A credit freeze is free.','Write down everything while you remember it. The fact sheet below will help.','Report it: the FTC at ReportFraud.ftc.gov and, for internet-related crime, the FBI at ic3.gov. If you lost money, consider a police report too.','Tell a family member or a friend you trust. Scammers count on embarrassment, and it happens to careful people.']);
+    var L=['FACT SHEET: WHAT HAPPENED','Prepared on '+today(),''];
+    if(val(d,'yourName'))L.push('Name: '+val(d,'yourName'));
+    L.push('Date it happened: '+ph(d,'when','date'));
+    L.push('How they contacted me: '+(HOW[val(d,'how')]||need('how they contacted you')));
+    L.push('Their phone number, email, website or name: '+(val(d,'contact')||'Unknown'));
+    L.push('Amount of money lost: '+amt);
+    L.push('How I paid: '+(PAID[paid]||need('how you paid')));
+    L.push('','What they said or did:',endp(ph(d,'story','what they said or did')));
+    return {
+      noWritedown:false,noun:'fact sheet',
+      scriptTitle:'Do these now, in order',
+      letterTitle:'Fact sheet to read to your bank or the police',
+      afterTitle:'In the next few days',
+      before:[],script:script,letter:L.join('\n'),
+      after:['Watch your bank and card statements. Report anything you do not recognize right away.','Be careful with anyone who offers to get your money back for a fee. These are common follow-up scams.','Keep your notes and this fact sheet in one place.']
+    };
+  }
+},
+{
+  id:'bankfee',title:'A bank fee I want refunded',blurb:'Ask for a one-time courtesy refund of an overdraft, late or monthly fee.',
+  intro:'You will get a phone script and a short letter to your bank.',
+  fields:[
+    {k:'companyName',label:'Bank or credit union'},
+    {k:'companyAddress',label:'Bank address for customer letters',type:'textarea',hint:'Look on your statement or on the bank website. The address of your branch also works.'},
+    {k:'last4',label:'Last 4 digits of your account or card',inputmode:'numeric',maxlength:4},
+    {k:'feeType',label:'What kind of fee is it?',type:'select',blank:true,options:[['overdraft','Overdraft fee'],['late','Late payment fee'],['monthly','Monthly service fee'],['atm','ATM fee'],['other','Another kind of fee']]},
+    {k:'amount',label:'Amount of the fee ($)',inputmode:'decimal'},
+    {k:'feeDate',label:'Date of the fee'},
+    {k:'years',label:'How long have you been a customer? (optional)',hint:'For example: 12 years.'},
+    {k:'why',label:'What happened? (optional)',type:'textarea',hint:'For example: a deposit was delayed, or a payment arrived one day late.'}
+  ],
+  build:function(d){
+    var T={overdraft:'overdraft fee',late:'late payment fee',monthly:'monthly service fee',atm:'ATM fee',other:'fee'};
+    var fee=T[val(d,'feeType')]||need('kind of fee'),last4=ph(d,'last4','last 4 digits'),amt=money(ph(d,'amount','amount of the fee')),when=ph(d,'feeDate','date of the fee');
+    var years=tenureFor(val(d,'years')),why=val(d,'why');
+    var art=/^[aeiou]/i.test(fee)?'an':'a';
+    var tenure=years?`I have been a customer ${years}.`:'';
+    var yr=years?`, and mention that you have been a customer ${years}`:'';
+    var paras=[`I am writing to ask for a refund of ${art} ${fee} of ${amt} that was charged ${onDay(when)} to my account ending in ${last4}.`,(tenure+(why?' '+endp(why):'')).trim(),'I would appreciate it if you would refund this fee as a courtesy. I will do my best to avoid it in the future.','Please confirm in writing whether the fee will be refunded.'].filter(Boolean);
+    return {
+      before:['Have your statement in front of you, with the fee circled.','Look at your last few statements. If fees are rare for you, say so on the call.','Decide what you will accept: a full refund or a partial one.'],
+      script:[`Say: "I see ${art} ${fee} of ${amt} ${onDay(when)} on my account ending in ${last4}. I would like to ask for a one-time courtesy refund."`,`Say briefly what happened${yr}.`,'If the first person says no, stay polite and ask: "Can a supervisor review this?"','Ask: "Is there an alert or a setting I can turn on so this does not happen again?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Bank or credit union',addressLabel:'Bank address for customer letters',re:`Request to refund a fee, account ending in ${last4}`,to:'Dear Customer Service:',paras:paras}),
+      after:['Check your next statement to see whether the refund appears.','If the bank says no, ask for the reason and ask what would prevent the fee in the future.',PROOF]
+    };
+  }
+},
+{
+  id:'wrongbill',title:'A bill from a company is wrong',blurb:'For a phone, cable, utility or other bill with a mistake.',
+  intro:'You will get a phone script and a letter asking the company to correct the bill.',
+  fields:[
+    {k:'companyName',label:'Company name'},
+    {k:'companyAddress',label:'Address for billing questions',type:'textarea',hint:'Look on the bill for "billing questions" or "disputes".'},
+    {k:'acct',label:'Account number'},
+    {k:'billDate',label:'Date on the bill'},
+    {k:'amount',label:'Amount on the bill ($)',inputmode:'decimal'},
+    {k:'issue',label:'What is wrong?',type:'select',blank:true,options:[['notordered','I was charged for something I did not order or receive'],['price','The price is higher than I was promised'],['paid','I already paid this bill'],['twice','I was billed twice for the same thing'],['usage','The usage on the bill looks wrong'],['other','Something else']]},
+    {k:'correct',label:'What should the amount be? (optional)',inputmode:'decimal'},
+    {k:'details',label:'Anything else to add (optional)',type:'textarea'}
+  ],
+  build:function(d){
+    var acct=ph(d,'acct','account number'),bd=ph(d,'billDate','date on the bill'),amt=money(ph(d,'amount','amount on the bill'));
+    var I={notordered:'I was charged for something I did not order or receive.',price:'The price on the bill is higher than the price I was promised.',paid:'I already paid this bill.',twice:'I was billed twice for the same thing.',usage:'The usage shown on the bill looks wrong.',other:'There is a mistake on this bill.'};
+    var issue=I[val(d,'issue')]||need('what is wrong');
+    var corr=val(d,'correct')?` I believe the correct amount is ${money(val(d,'correct'))}.`:'';
+    var extra=val(d,'details');
+    var paras=[`I am writing about my account ${acct}. My bill dated ${bd} shows ${amt}, and I believe it is wrong.`,issue+corr+(extra?' '+endp(extra):''),'Please review the bill and send me a corrected statement. While you review it, please do not charge late fees, report the amount as unpaid, or shut off my service.','Please confirm in writing that you received this letter, and tell me the result of your review.'];
+    return {
+      before:['Put the bill next to an older bill that you believe was right. Circle what changed.','Find any proof: the price you were promised (an email, a mailer or a contract), or a record of your payment.','Have your account number ready.'],
+      script:[`Say: "I am calling about my bill dated ${bd} for ${amt} on account ${acct}. ${issue}"`,'Ask: "What exactly is each charge on this bill? Please correct it and send me a corrected bill."','Ask: "Please note on my account that this charge is disputed, and hold any late fees while you review it."','Ask: "What is my reference number, and when will I hear the result?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Company name',addressLabel:'Address for billing questions',re:`Billing error on account ${acct}`,to:'Dear Billing Department:',paras:paras}),
+      after:[PROOF,'Pay the part of the bill you agree with, on time.','If you hear nothing in 14 days, call again and give your reference number.',"If the company will not fix it, you can complain to your state utility commission (for electricity, gas or water; if your utility belongs to your city or a co-op, ask it where to complain), to the FCC (for phone or internet service), to your local cable franchising authority (for cable TV billing; its name may be on your cable bill), or to your state attorney general's consumer office."]
+    };
+  }
+},
+{
+  id:'lowerbill',title:'Lower my cable, phone or internet bill',blurb:'A script for asking for a better price, and a letter if you prefer to write.',
+  intro:'You will get a phone script and a short letter asking the company to review your price.',
+  fields:[
+    {k:'companyName',label:'Company name'},
+    {k:'companyAddress',label:'Company address',type:'textarea',hint:'Look on a bill or on the company website.'},
+    {k:'service',label:'What is the bill for?',hint:'For example: cable TV and internet, or a cell phone plan.'},
+    {k:'acct',label:'Account number (optional)'},
+    {k:'price',label:'What do you pay each month ($)?',inputmode:'decimal'},
+    {k:'years',label:'How long have you been a customer? (optional)',hint:'For example: 8 years.'},
+    {k:'offer',label:'A lower price you have seen elsewhere (optional)',type:'textarea',hint:'For example: Another company offers the same service for $50 a month.'}
+  ],
+  build:function(d){
+    var service=noMy(ph(d,'service','what the bill is for')),price=money(ph(d,'price','what you pay each month').replace(/\s*(?:\/|per |a |each )\s*(?:month|mo)\.?$/i,'')),years=tenureFor(val(d,'years')),offer=endp(val(d,'offer')),acct=val(d,'acct');
+    var acctPart=acct?` (account ${acct})`:'';
+    var tenure=years?`I have been a customer ${years}. `:'';
+    var paras=[`I am writing to ask you to review my ${service}${acctPart}. ${tenure}I currently pay ${price} per month.`,(offer?offer+' ':'')+'I would like to keep my service with you, and I am asking for a lower monthly price.','Please tell me, in writing, which lower-priced plans or discounts I qualify for (for example, discounts for seniors, veterans or automatic payment), what my total monthly bill would be with taxes and fees, and how long that price lasts.','Please reply within 14 days.'];
+    var script=['Call customer service. Ask: "Can I speak to someone who can review my plan and price? Is there a retention or loyalty team?"',`Say: "${years?'I have been a customer '+years+'. ':''}I pay ${price} a month for my ${service}. I would like to lower my bill. What can you do?"`];
+    if(offer)script.push(`Say: "${offer}"`);
+    script.push('Ask: "Do you have discounts for seniors, veterans, AARP members, or for paying automatically?" Ask about each one.','Ask: "Which services am I paying for that I do not use? What would my bill be without them?"','Before you say yes, ask: "What is my total per month with taxes and fees? How long does this price last? Is there a contract or a fee to cancel? Can you confirm this in writing or by email?"','If they cannot help, thank them and hang up politely. Try again another day. A different person may have different options.','Write down the name of the person, the date and time, and the reference number (see the box below).');
+    return {
+      before:['Find a recent bill. Write down what you pay each month, and for what.','Look up what other companies charge for the same service in your area. One price is enough.','Decide what you can give up: premium channels, extra equipment, or a faster speed than you need.'],
+      script:script,
+      letter:letter(d,{companyLabel:'Company name',re:`Request to review my ${service}${acct?', account '+acct:''}`,to:'Dear Customer Service:',paras:paras}),
+      after:['Check your next bill to make sure the new price appears.','Write the date on your calendar when the new price ends. Special prices often end after a year.','Keep the written confirmation.',PROOF]
+    };
+  }
+},
+{
+  id:'medicare',title:'A Medicare decision I disagree with',blurb:'Appeal a denied Medicare claim or drug in writing.',
+  intro:'You will get a phone script and an appeal letter. Have your Medicare Summary Notice or denial letter in front of you.',
+  fields:[
+    {k:'kind',label:'Which kind of Medicare do you have?',hint:'Original Medicare has the red, white and blue card. A Medicare Advantage plan (a health plan) or a Part D plan (a drug plan) has a card from a private insurance company. If you are not sure, call the number on your card.',type:'select',blank:true,options:[['original','Original Medicare'],['advantage','A Medicare Advantage plan (health plan)'],['partd','A Part D drug plan']]},
+    {k:'companyName',label:'Who sent the notice?',hint:'Original Medicare: the Medicare contractor named on your notice. A plan: the name of the plan.'},
+    {k:'companyAddress',label:'Address for appeals',type:'textarea',hint:'Original Medicare: the address is on the last page of your Medicare Summary Notice. A plan: look in the denial letter.'},
+    {k:'medNo',label:'Medicare number',hint:'It is on your Medicare card. If you prefer, leave this blank and write it in by hand after you print.'},
+    {k:'service',label:'What was denied?',hint:'For example: a doctor visit, a scan, medical equipment or a medicine.'},
+    {k:'serviceDate',label:'Date of the service (leave blank if you have not had it yet)'},
+    {k:'noticeDate',label:'Date on the notice'},
+    {k:'claimNo',label:'Claim number (optional)'},
+    {k:'reason',label:'Why do you think it should be covered?',type:'textarea',hint:'Your doctor can help with this. One or two plain sentences are enough.'}
+  ],
+  build:function(d){
+    var kind=val(d,'kind'),svc=ph(d,'service','what was denied'),ndate=ph(d,'noticeDate','date on the notice'),mno=val(d,'medNo')||'______________________',claim=val(d,'claimNo'),why=ph(d,'reason','why it should be covered');
+    // First-level appeal names (medicare.gov): Original Medicare and Part D drug plans = redetermination; Medicare Advantage = reconsideration.
+    var WHAT={original:'an appeal (a redetermination)',advantage:'an appeal (a reconsideration)',partd:'an appeal (a redetermination)'};
+    var what=WHAT[kind]||('an appeal (a '+need('redetermination or reconsideration')+')');
+    var isPlan=kind==='advantage'||kind==='partd';
+    var sd=val(d,'serviceDate'),sdate=sd?', provided '+onDay(sd):(isPlan?'':', provided on '+need('date of the service'));
+    var paras=[`I am requesting ${what} of the decision on my notice dated ${ndate}. I am appealing the following: ${svc}${sdate}${claim?', claim number '+claim:''}.`,`My Medicare number is ${mno}.`,`I believe this should be covered because: ${endp(why)}`,'I am enclosing a copy of my notice with the items I am appealing circled, and other helpful information, such as a note from my doctor.','Please send your decision to me in writing.'];
+    return {
+      before:[`Find your Medicare Summary Notice (MSN) or your plan's denial letter. The deadline to appeal is printed on it. Write it on your calendar.`+(isPlan?' For a plan, the deadline is generally 65 days from the date on the denial notice.':kind==='original'?' For Original Medicare, the deadline is generally 120 days from the day you get the notice.':''),'Circle the items you are appealing.','Have your Medicare number ready.'],
+      script:['Call 1-800-MEDICARE (1-800-633-4227). If you have a plan, call the member services number on your plan card instead.',`Say: "I received a notice dated ${ndate} that denied ${svc}. I want to appeal. What is the deadline, and where do I send my appeal?"`,isPlan?'Ask: "Is there a form I should use, and how do I send my appeal?" A plan may have its own form. Ask whether a letter like the one below is accepted. If waiting could seriously harm your health, ask for a fast (expedited) appeal. If the plan agrees it is urgent, or your doctor says so, it must decide within 72 hours.':'Ask: "Is there a form I should use?" For Original Medicare you can use the Redetermination Request Form (CMS-20027), or send a written request like the letter below.',`Ask your doctor's office to write a short note that explains why the service is needed. Send it with your appeal.`,'Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Medicare contractor or plan',addressLabel:'Address for appeals',re:`Medicare appeal, Medicare number ${mno}`,to:'Dear Appeals Department:',paras:paras,encl:['Copy of my notice with the items circled','Note from my doctor (if available)']}),
+      after:['Send your appeal before your deadline, and do not wait for the last day. If you miss it, you may still be able to file if you have a good reason, such as illness or an accident. Explain in your letter.','For Original Medicare, you will generally get a decision within 60 days after the Medicare contractor receives your appeal.',PROOF,'If the appeal is denied, the decision letter explains your next step. Your State Health Insurance Assistance Program (SHIP) gives free Medicare counseling. Ask 1-800-MEDICARE how to reach your local office.']
+    };
+  }
+},
+{
+  id:'wallet',title:'I lost my wallet or a card',blurb:'What to do first, in order, and a letter to your card company.',
+  intro:'You will get a list of steps in the right order, and a short letter to each card company.',
+  fields:[
+    {k:'companyName',label:'Card company or bank',hint:'If more than one card is missing, make one letter for each.'},
+    {k:'companyAddress',label:'Address for lost or stolen cards',type:'textarea',hint:'Look on your statement. If you cannot find it, ask when you call.'},
+    {k:'last4',label:'Last 4 digits of the card',inputmode:'numeric',maxlength:4},
+    {k:'noticed',label:'When did you notice it was missing?'},
+    {k:'reported',label:'When did you first call the company?',hint:'If you have not called yet, call first, then write the date here.'}
+  ],
+  build:function(d){
+    var last4=ph(d,'last4','last 4 digits'),noticed=ph(d,'noticed','date you noticed'),reported=ph(d,'reported','date you first called');
+    var script=[
+      `Call each card company or bank now. Use the number on your statement or on the company website. Say: "My card ending in ${last4} was lost or stolen. Please block it and send me a new one." Do not wait.`,
+      'Why speed matters for a credit card: you owe nothing for unauthorized charges if you report it before anyone uses it, and at most $50 if you report it after.',
+      'Why speed matters for a debit or ATM card: you lose $0 if you report it before any unauthorized charges, and at most $50 if you report within 2 business days after you learn of the loss. After that it can be up to $500, and possibly much more if you wait more than 60 days after the statement is sent.',
+      'Check your statements, and report any charge you do not recognize right away.',
+      `If your driver's license was in the wallet, ask your state motor vehicle office (DMV) how to replace it.`,
+      'If your Medicare card was in the wallet: you can print or order an official copy from your Medicare account at Medicare.gov, or call 1-800-MEDICARE (1-800-633-4227). If you have a "my Social Security" account at ssa.gov, you can also ask for a replacement card there. Social Security says it arrives in about 30 days. If you get Railroad Retirement benefits, call 1-877-772-5772.',
+      'If your Social Security card was in the wallet, place a free, one-year fraud alert. Contact one of the three credit bureaus (Experian, TransUnion or Equifax), and it must tell the other two. You can also freeze your credit for free by contacting each of the three.',
+      'If someone uses your identity, report it at IdentityTheft.gov (or call 877-438-4338) to get a free recovery plan.',
+      'If you think it was stolen, consider making a police report, and keep a copy.',
+      'Send each card company a short letter (below), and keep a copy.',
+      'Be careful of callers or texts that offer "credit card loss protection" for a fee, or that claim to be from a "security department" and ask for your account number. These are scams. Federal law already protects you from unauthorized credit card use.',
+      'Write down the name of the person, the date and time, and the reference number (see the box below).'
+    ];
+    var paras=[`I am writing to confirm that my card ending in ${last4} was lost or stolen.`,`I noticed that it was missing ${onDay(noticed)}. I first reported it to you ${onDay(reported)}.`,'Please block this card, send me a replacement with a new number, and remove any charges that I did not make. Please tell me in writing what you find.','Please confirm in writing that you received this letter.'];
+    return {
+      before:['Make a list of what was in your wallet: cards, licenses, your Medicare card, checks.','Find your latest statements. They list the phone numbers to call.','Think about when and where you last saw it.'],
+      scriptTitle:'Do these now, in order',
+      script:script,
+      letter:letter(d,{companyLabel:'Card company or bank',addressLabel:'Address for lost or stolen cards',re:`Lost or stolen card ending in ${last4}`,to:'Dear Customer Service:',paras:paras}),
+      afterTitle:'In the next few weeks',
+      after:['Check your accounts every few days for the next month.',PROOF,'If an account or a bill you do not recognize shows up, report identity theft at IdentityTheft.gov.']
+    };
+  }
+},
+{
+  id:'idtheft',title:'Someone used my name or Social Security number',blurb:'Steps to stop it, and a letter to close a fake account.',
+  intro:'You will get the steps to take first, and a letter to a company that has a fake account in your name. Use the letter only for an account you did not open or approve.',
+  fields:[
+    {k:'companyName',label:'Company with the fake account or charge'},
+    {k:'companyAddress',label:'Address of its fraud department',type:'textarea',hint:'Look on the bill or letter you received, or on the company website. Search for "fraud department" or "identity theft".'},
+    {k:'acct',label:'Account number on the bill or letter (if there is one)'},
+    {k:'amount',label:'Amount they say you owe ($) (optional)',inputmode:'decimal'},
+    {k:'found',label:'How did you find out? (optional)',type:'textarea',hint:'For example: a collection letter, a credit report, or a bill for an account you never opened.'}
+  ],
+  build:function(d){
+    var acct=val(d,'acct'),amt=val(d,'amount'),found=val(d,'found');
+    var acctPart=acct?`account ${acct}`:'the account in question';
+    var script=[
+      'Report it to the Federal Trade Commission at IdentityTheft.gov, or call 877-438-4338 (interpreters are available from 9:00am to 5:00pm ET). The site gives you a free personal recovery plan with your next steps.',
+      'Place a free, one-year fraud alert. Contact one of the three credit bureaus: Experian (experian.com/help/), TransUnion (transunion.com/credit-help) or Equifax (equifax.com/personal/credit-report-services). The bureau you contact must tell the other two.',
+      'Freeze your credit. This is free. Contact each of the three bureaus. A freeze keeps people from opening a new credit account with your report.',
+      'Get your free credit reports at AnnualCreditReport.com and look for accounts you do not recognize.',
+      'Write to the fraud department of each company that has a fake account or charge in your name. Use the letter below, send it in a way that gives you proof of delivery, and keep a copy.',
+      'Remember: the IRS does not contact people by email, text message or social media to ask for personal or financial information.',
+      'Write down the name of the person, the date and time, and the reference number for every call (see the box below).'
+    ];
+    var paras=[`I am a victim of identity theft. I am writing about ${acctPart}${amt?', for which you say I owe '+money(amt):''}.`+(found?' '+endp(found):''),'I did not open this account, make these charges, or authorize anyone else to do so.','Please close the account, stop any collection activity, and remove this account from my credit reports. Please also send me copies of the application and any other records for this account.','I have reported, or will report, this to the Federal Trade Commission at IdentityTheft.gov. I am enclosing a copy of my report if I have one.','Please confirm in writing that the account is closed and that I do not owe this debt.'];
+    return {
+      before:[],
+      scriptTitle:'Do these now, in order',
+      script:script,
+      letter:letter(d,{companyLabel:'Company with the fake account',addressLabel:'Address of its fraud department',re:`Identity theft, ${acctPart}`,to:'Dear Fraud Department:',paras:paras,encl:['Copy of my FTC identity theft report (if I have one)','Copy of the bill or letter I received']}),
+      afterTitle:'In the next few weeks',
+      after:[PROOF,'Check your credit reports again in a few weeks.','Keep copies of every letter and your recovery plan in one folder.']
+    };
+  }
+},
+{
+  id:'credit',title:'A mistake on my credit report',blurb:'Dispute an error with the credit bureau and with the company that reported it.',
+  intro:'You will get the steps in order, and a dispute letter to the credit bureau. Send a similar letter to the company that reported the item. For your safety, this page never asks for your Social Security number or your date of birth. The letter has blank lines to write them in by hand.',
+  fields:[
+    {k:'companyName',label:'Which credit bureau?',type:'select',blank:true,options:[['Equifax','Equifax'],['Experian','Experian'],['TransUnion','TransUnion']]},
+    {k:'companyAddress',label:'Address for disputes',type:'textarea',hint:'It is printed on your credit report and on the bureau website. Look for "disputes".'},
+    {k:'item',label:'Name of the account or item that is wrong',hint:'For example: ABC Bank credit card.'},
+    {k:'itemAcct',label:'Account number on the report (optional)'},
+    {k:'confNo',label:'Confirmation number on your report (optional)',hint:'If you leave this blank, the letter has a line to write it in by hand.'},
+    {k:'what',label:'What is wrong?',type:'select',blank:true,options:[['notmine','This account is not mine'],['balance','The balance or amount is wrong'],['late','It shows a late payment that was not late'],['open','It shows as open or unpaid, but it was closed or paid'],['twice','It is listed twice'],['other','Something else is wrong']]},
+    {k:'details',label:'Explain in a few plain sentences',type:'textarea'}
+  ],
+  build:function(d){
+    var item=ph(d,'item','name of the account or item'),acct=val(d,'itemAcct'),conf=nodot(val(d,'confNo'));
+    var W={notmine:'This account is not mine.',balance:'The balance or amount shown is wrong.',late:'It shows a late payment that was not late.',open:'It shows as open or unpaid, but it was closed or paid.',twice:'It is listed more than once.',other:'The information is inaccurate.'};
+    var what=W[val(d,'what')]||need('what is wrong'),details=ph(d,'details','explanation');
+    // The bureaus match a mailed dispute to a file by these details. Nothing is typed into this page: the blanks are filled in by hand.
+    var ident='Date of birth (write it in by hand): ______________________\nSocial Security number (optional, write it in by hand): ______________________\nCredit report confirmation number: '+(conf?conf:'______________________ (it is printed on your credit report)');
+    var paras=['I am writing to dispute information in my credit file that I believe is inaccurate.',ident,`Item: ${item}${acct?' (account '+acct+')':''}.`,`What is wrong: ${what} ${endp(details)}`,'Please investigate this item and correct or remove it. Please send me the results of your investigation in writing, and an updated copy of my credit report.','I am enclosing the copies listed below.'];
+    return {
+      beforeTitle:'Before you write',
+      before:['Get your free credit reports and find the item that is wrong.','Gather proof: statements, receipts, letters or payment records. Make copies. Keep the originals.','When you dispute by mail, the credit bureau expects a copy of a government-issued photo ID and a copy of a utility, bank or insurance statement that shows your address. Make those copies too, and keep your originals.'],
+      scriptTitle:'Do these in order',
+      script:['Get your free credit reports at AnnualCreditReport.com. Circle the item that is wrong.','Dispute it with the credit bureau. Use the letter below. Credit bureaus also accept disputes online or by phone.','Dispute it with the company that reported the information too. It might be a bank, a landlord or a card company. It is called the "furnisher". Send it a similar letter in writing.','Send your letters by certified mail with a return receipt, and keep copies of everything.','Write down the name of the person, the date and time, and the reference number for every call (see the box below).'],
+      letter:letter(d,{companyLabel:'Credit bureau',addressLabel:'Address for disputes',re:`Dispute of inaccurate information: ${item}`,to:'Dear Dispute Department:',paras:paras,encl:['Copy of my credit report with the item circled','Copy of my photo ID','Copy of a utility bill, bank statement or insurance statement that shows my current address','Copies (not originals) of documents that support my position']}),
+      afterTitle:'What happens next',
+      after:['The credit bureau generally must investigate within 30 days after it receives your dispute. It can take up to 45 days, for example if you send more information while it investigates.','If the item is wrong or cannot be verified, it must be corrected or removed, and the credit bureaus then update your reports.','If they say it is accurate and you still disagree, you can ask the credit bureaus to add a short statement about your dispute to your file. Anyone who asks for your report later will see it.','Check your report again after the investigation.']
+    };
+  }
+},
+{
+  id:'ssa',title:'Social Security says I was overpaid',blurb:'Ask for a review, a waiver, or a smaller monthly payback.',
+  intro:'Act fast. If you do nothing for 30 days after the date on the notice, Social Security starts taking 50% of your monthly benefit (for SSI, 10%). You will get a phone script and a letter. Have the overpayment notice in front of you. For your safety, this page never asks for your Social Security number. The letter has a blank line to write it in by hand.',
+  fields:[
+    {k:'companyAddress',label:'Address on the notice',type:'textarea',hint:'Use the address printed on the overpayment notice, or the address of your local Social Security office.'},
+    {k:'noticeDate',label:'Date on the notice',hint:'For example: October 20, 2026. The page uses it to count your 30 days.'},
+    {k:'amount',label:'Amount they say you owe ($)',inputmode:'decimal'},
+    {k:'request',label:'What do you want to ask for?',type:'select',blank:true,options:[['recon','I disagree. I do not think I was overpaid.'],['waiver','I was overpaid. It was not my fault, and paying it back would be a hardship or unfair.'],['rate','I will repay it, but I need a smaller monthly amount.']]},
+    {k:'details',label:'Explain in your own words',type:'textarea',hint:'For example: why you think the notice is wrong. For a waiver, say why it was not your fault and why paying it back would be a hardship or unfair.'}
+  ],
+  build:function(d){
+    d=Object.assign({},d,{companyName:'Social Security Administration'});
+    var nd=ph(d,'noticeDate','date on the notice'),amt=money(ph(d,'amount','amount owed')),req=val(d,'request'),details=val(d,'details');
+    var ASK={recon:'ask for a review (a reconsideration)',waiver:'ask for a waiver',rate:'ask for a smaller monthly amount'};
+    var ask=ASK[req]||need('what you are asking for');
+    var CORE={recon:'I disagree with this decision and I am requesting reconsideration. I do not believe I was overpaid.',waiver:'I am requesting a waiver of recovery of this overpayment.',rate:'I am requesting a lower monthly repayment amount.'};
+    // Form names as on ssa.gov/forms: SSA-561 request for reconsideration, SSA-632-BK waiver, SSA-634 change in recovery rate.
+    var FORM={recon:'SSA-561',waiver:'SSA-632-BK',rate:'SSA-634'};
+    var core=CORE[req]||need('what you are asking for');
+    var form=FORM[req]?`Social Security also has a form for this request (${FORM[req]}). If you need me to complete it, please send it to me.`:'';
+    var stop=req==='rate'?'Please do not start withholding my benefit at the standard rate while you review this request.':'Please do not start reducing my monthly benefit while you review this request.';
+    var paras=[`I am writing about the overpayment notice dated ${nd}, which says I owe ${amt}.`,'Social Security number or claim number shown on the notice (write it in by hand): ______________________',endp(core)+(details?' '+endp(details):''),req==='rate'?'I can afford to repay ______________ per month.':'',form,stop,'Please confirm in writing that you received this letter, and tell me what I need to do next.'].filter(Boolean);
+    // ssa.gov/overpayment: collection starts no sooner than 30 days after the notice; a waiver request or an appeal inside those 30 days holds it; then 50% of the benefit (10% of SSI) is withheld.
+    var nDay=parseDay(val(d,'noticeDate')),now=todayNum(),due=nDay===null?null:nDay+30;
+    var hold='If you do nothing, Social Security will start taking 50% of your monthly benefit (for SSI, 10%) each month until the money is repaid. If you ask for a waiver or file an appeal within those 30 days, Social Security says it will not collect until it decides.';
+    // POMS NL 00703.100: the 30 days start the day after you receive the letter; SSA assumes receipt 5 days after the date on it. We count from the notice date to be safe.
+    var count="Social Security's own count starts the day after you receive the notice, so you may have a few more days, but do not count on them.";
+    var urgent;
+    if(nDay!==null&&now>due)urgent='The date on your notice was more than 30 days ago, so Social Security may already be taking 50% of your monthly benefit (for SSI, 10%). Call right away. Ask for a waiver or an appeal, and ask Social Security to stop the withholding while it decides.';
+    else if(nDay!==null&&nDay<=now)urgent='Act within 30 days of the date on your notice. For your notice, that is by '+fmtDay(due)+'. '+count+' '+hold+' Do not wait for the last day.';
+    else urgent='Act within 30 days of the date on your notice. Count the days now and write the last day on your calendar. '+count+' '+hold+' Do not wait for the last day.';
+    var before=['Read the notice. It shows the amount, the reason, and your choices: repay it, appeal, or ask for a waiver.','An appeal has its own, longer deadline: 60 days from the day you receive the notice. Social Security counts the notice as received 5 days after the date on it. Appeal if you think you were not overpaid, or the amount is wrong.'];
+    if(req==='rate')before.push('If you only want to pay less each month, call before day 30. Social Security says a waiver request or an appeal stops collection while it decides. It does not promise the same for a request to pay less each month.');
+    before.push('Gather proof: bank statements, pay stubs, or letters that show why you believed your payments were correct.');
+    var script=['Call Social Security at 1-800-772-1213 (TTY 1-800-325-0778). Have the notice in front of you.',`Say: "I received an overpayment notice dated ${nd} for ${amt}. I want to ${ask}."`,'Ask: "Please explain how you figured the overpayment and which months it covers."','Ask: "Which form do I need, and what is my deadline? Please note on my record that I contacted you today."','If the original overpayment was $2,000 or less, ask: "Can you waive this overpayment?" You do not need the long waiver form (SSA-632-BK) for these small overpayments, and you can ask by phone or at your local Social Security office. Social Security can waive them when you were not at fault.'];
+    if(req==='rate')script.push('To pay back less each month, ask: "What is the lowest monthly amount you can accept?" The lowest amount Social Security accepts is $10 a month. It usually looks for a payment that pays the debt off within 12 months. If that is not possible, expect questions about your income and expenses, and a payment that pays it off within 5 years. If even that is not possible, Social Security needs form SSA-634.');
+    script.push('Write down the name of the person, the date and time, and the reference number (see the box below).');
+    return {
+      urgent:urgent,
+      before:before,
+      script:script,
+      letter:letter(d,{companyLabel:'Social Security Administration',addressLabel:'Address on the notice',re:`Overpayment notice dated ${nd}`,to:'Dear Social Security Administration:',paras:paras,encl:['Copy of the overpayment notice','Copies of documents that support my request']}),
+      after:['Send the letter with proof of delivery (the steps are at the bottom of this page), or give it to your local Social Security office and ask for a receipt. Keep a copy.','If you asked for a waiver or an appeal within 30 days of the date on the notice, Social Security says it will not collect while it decides. Check your next payment. If money is still being taken, call Social Security and give the date you sent your request.','If the waiver is not approved, you can ask Social Security to review that decision (a reconsideration). Ask for the deadline and write it down. You can also ask to pay a smaller amount each month.','Keep every letter, and write down the date and the name of the person for every call.']
+    };
+  }
+},
+{
+  id:'irs',title:'A letter from the IRS',blurb:'Check that it is real, answer by the date, and know who to call.',
+  intro:'You will get a phone script and a short reply letter. First check that the letter is real, then answer it. For your safety, this page never asks for your Social Security number. The letter has a blank line to write it in by hand.',
+  fields:[
+    {k:'companyAddress',label:'Address on the notice for replies',type:'textarea',hint:'Use the address printed on the notice. Do not use an address from a call, a text or an email.'},
+    {k:'noticeNo',label:'Notice or letter number',hint:'It is printed near the top of the letter. For example: CP2000.'},
+    {k:'noticeDate',label:'Date on the notice'},
+    {k:'taxYear',label:'Tax year the notice is about'},
+    {k:'respondBy',label:'Reply-by date on the notice (optional)'},
+    {k:'action',label:'What do you want to tell the IRS?',type:'select',blank:true,options:[['disagree','I disagree with the notice'],['info','I need more information or a copy of a document'],['pay','I cannot pay the full amount right now'],['time','I need more time to reply']]},
+    {k:'details',label:'Explain in a few plain sentences (optional)',type:'textarea'}
+  ],
+  build:function(d){
+    d=Object.assign({},d,{companyName:'Internal Revenue Service'});
+    var no=ph(d,'noticeNo','notice number'),nd=ph(d,'noticeDate','date on the notice'),ty=ph(d,'taxYear','tax year'),by=val(d,'respondBy'),det=val(d,'details'),act=val(d,'action');
+    var A={disagree:'I disagree with the information or the amounts on this notice.',info:'I need more information to respond. Please send me an explanation of how the amount was figured, and a copy of any document you used.',pay:'I cannot pay the full amount right now. Please send me information about my payment options, such as a payment plan.',time:'I need more time to gather what you asked for. Please tell me how I can get more time to reply.'};
+    var core=A[act]||need('what you want to tell the IRS');
+    var paras=[`I am writing about notice ${no}, dated ${nd}, for tax year ${ty}.`,'Social Security number or taxpayer ID (write it in by hand): ______________________',core+(det?' '+endp(det):''),act==='disagree'?'I am enclosing copies of documents that support my position.':'','Please confirm in writing that you received this letter.'].filter(Boolean);
+    var byPart=by?` The notice says to reply by ${by}.`:'';
+    return {
+      before:['Do not ignore the letter, and do not panic. It explains why the IRS contacted you and what to do.','Compare the notice with your tax return for that year. If you agree with it, follow the instructions on the notice. Some notices, such as a CP2000, ask for a signed response form even when you agree.',`If the notice has a reply-by date, write it on your calendar.${byPart} If you do not reply or ask for more time by then, the IRS can go ahead without hearing your side.`,'If your notice is called a "Notice of Deficiency", look for the last day to ask the U.S. Tax Court to review it (generally 90 days after the notice date). The IRS cannot extend that day, so call the number on the notice right away.','If you agree that you owe the money, pay what you can, even if you cannot pay the full amount. Interest keeps adding up until the tax is paid, and any payment helps limit it.'],
+      script:['First check that the letter is real. The IRS sends letters and notices by mail. It does not contact people by email or social media to ask for personal or financial information. Do not give your Social Security number to anyone who contacts you out of the blue.','Do not call a number from a text, an email or an unexpected call. Use the phone number printed on the notice, or look up your account on IRS.gov.',`Say: "I received notice ${no} dated ${nd} about tax year ${ty}. I need to understand what it says and what I need to do."`,'Ask: "What exactly changed? What is the deadline? What happens if I disagree?"','If you cannot pay in full, ask: "What payment options are available?"','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letter:letter(d,{companyLabel:'Internal Revenue Service',addressLabel:'Address on the notice for replies',re:`Notice ${no}, tax year ${ty}`,to:'Dear Sir or Madam:',paras:paras,encl:act==='disagree'?['Copy of the notice','Copies of documents that support my position']:['Copy of the notice']}),
+      after:['If you write instead of calling, send your reply to the address on the notice, and allow at least 30 days for a response.','If the notice came with a response form (a CP2000 does), complete and sign it, and send it with your letter. For a CP2000, both spouses need to sign if you filed a joint return.',PROOF,'Keep a copy of the notice and your reply with your tax records.','If you are unsure whether you owe money, you can check your tax account information on IRS.gov before you pay.']
+    };
+  }
+},
+{
+  id:'va',title:'A VA decision I disagree with',blurb:'Know your options and your deadline, and bring a fact sheet to a free VSO representative.',
+  intro:'You will get the steps and a script, and a fact sheet to bring to a Veterans Service Organization (VSO) representative.',
+  aboutTitle:'About the decision',
+  youFields:[{k:'yourName',label:'Your name (optional)',ac:'name'}],
+  fields:[
+    {k:'decisionDate',label:'Date on your most recent VA decision letter'},
+    {k:'claimFor',label:'What was the claim for?',hint:'For example: hearing loss, a back injury, or a pension.'},
+    {k:'result',label:'What did the decision say?',type:'select',blank:true,options:[['denied','The claim was denied'],['low','It was approved, but the rating is lower than I expect'],['date','It was approved, but the start date seems wrong'],['other','Something else']]},
+    {k:'evidence',label:'Do you have new evidence?',hint:'For example: a new medical record or a new letter from a doctor.',type:'select',blank:true,options:[['new','Yes, I have new evidence'],['none','No, I do not have new evidence'],['unsure','I am not sure']]},
+    {k:'notes',label:'What do you disagree with? (optional)',type:'textarea'}
+  ],
+  build:function(d){
+    var dd=ph(d,'decisionDate','date on the decision letter'),claim=ph(d,'claimFor','what the claim was for');
+    var R={denied:'The claim was denied.',low:'Approved, but the rating is lower than I expect.',date:'Approved, but the start date seems wrong.',other:'Something else.'};
+    var res=R[val(d,'result')]||need('what the decision said');
+    var E={new:'Yes, I have new evidence.',none:'No, I do not have new evidence.',unsure:'I am not sure.'};
+    var ev=E[val(d,'evidence')]||need('whether you have new evidence');
+    var opts=val(d,'evidence')==='new'?'Because you have new evidence, the options are a Supplemental Claim or a Board Appeal.':val(d,'evidence')==='none'?'Because you do not have new evidence, the options are a Higher-Level Review or a Board Appeal.':'If you have new evidence, the options are a Supplemental Claim or a Board Appeal. If you do not, the options are a Higher-Level Review or a Board Appeal.';
+    var notes=val(d,'notes');
+    var L=['FACT SHEET: VA DECISION','Prepared on '+today(),''];
+    if(val(d,'yourName'))L.push('Name: '+val(d,'yourName'));
+    L.push('Date on the decision letter: '+dd,'Claim: '+claim,'Decision: '+res,'New evidence: '+ev,'','What I disagree with:',notes?endp(notes):'(not written yet)');
+    return {
+      noWritedown:false,noun:'fact sheet',
+      before:[],
+      scriptTitle:'Steps and what to say',
+      script:['Find the date on your most recent decision letter. A Higher-Level Review or a Board Appeal must be requested within 1 year of that date. Certain types of VA benefits have shorter time limits, so also check the deadline on your letter. Write the earliest deadline on your calendar now.',opts,'A Supplemental Claim (for new and relevant evidence) can be filed at any time. If you file it within 1 year of the date on your decision letter, you can keep your original effective date (the date your benefits can start from).','Get help before you choose. Accredited VSO representatives help with VA claims and reviews, and their services are always free. Accredited attorneys and claims agents may charge a fee only for help after VA has made its first decision on a claim, so ask about fees before you agree to anything. To find a representative, go to VA.gov/find-rep.','Be careful with any company that asks for money to help you file a claim, or that promises a higher rating. Before you agree to anything, check the name at VA.gov/find-rep.',`Call the VA phone number printed on your decision letter, or visit a VSO office. Say: "I received a decision dated ${dd} on my claim for ${claim}. I want to ask for a review. What are my options, and what is my deadline?"`,'Bring your decision letter, your claim number, your medical records, and anything new.','Write down the name of the person, the date and time, and the reference number (see the box below).'],
+      letterTitle:'Fact sheet to bring to a VSO representative',
+      letter:L.join('\n'),
+      afterTitle:'After you ask for the review',
+      after:['Keep a copy of everything you file.','Write down the date and the name of the person for every call. Check in with your representative every few weeks.','Ask any attorney or claims agent about their fees before you sign anything. They may charge only for help after VA has made its first decision on your claim.']
+    };
+  }
+},
+{
+  id:'death',title:'Someone in my family died',blurb:'Who to tell, and a short letter to send to each company.',
+  intro:'We are sorry for your loss. You will get a list of who to tell, and a short letter you can send to each company.',
+  fields:[
+    {k:'companyName',label:'Company or agency to notify',hint:'For example: a bank, an insurance company, a pension office or a utility. Make one letter for each.'},
+    {k:'companyAddress',label:'Its mailing address',type:'textarea',hint:'Look on a statement or on the company website.'},
+    {k:'person',label:'Full name of the person who died'},
+    {k:'deathDate',label:'Date of death'},
+    {k:'acct',label:'Account or policy number (if you know it)'},
+    {k:'relation',label:'Who are you to this person?',type:'select',blank:true,options:[['spouse','Spouse'],['child','Child'],['parent','Parent'],['sibling','Brother or sister'],['other','Another family member']]}
+  ],
+  build:function(d){
+    var person=ph(d,'person','name of the person who died'),dd=ph(d,'deathDate','date of death'),acct=val(d,'acct');
+    var REL={spouse:'the surviving spouse of',child:'the child of',parent:'the parent of',sibling:'the brother or sister of',other:'a family member of'};
+    var rel=REL[val(d,'relation')];
+    var who=rel?`I am ${rel} ${person}.`:`I am ${need('who you are to this person')}.`;
+    var paras=[`I am writing to let you know that ${person} died ${onDay(dd)}.${acct?' The account or policy number is '+nodot(acct)+'.':''}`,who,'Please note this on the account. Please tell me what documents you need from me, what I must do to close or transfer the account, and whether any amount is due or owed.','I am enclosing a copy of the death certificate. Please tell me if you need a certified copy.','Please confirm in writing that you received this letter.'];
+    return {
+      beforeTitle:'Before you write',
+      before:['Ask the funeral home to order several certified copies of the death certificate. Many offices ask to see one.','Make a list of the companies the person dealt with: banks, insurers, pension offices, credit cards, utilities and phone companies.','Look through recent mail and statements for account numbers.'],
+      scriptTitle:'Who to tell',
+      script:['Social Security: the funeral director can report the death if you give them the person\'s Social Security number. You can also call 1-800-772-1213 (TTY 1-800-325-0778) or go to a Social Security office. Social Security does not take death reports by email or online. You can start the report without a death certificate, but you will need one later.','Social Security payments: Social Security cannot pay benefits for the month of a person\'s death. A payment that arrives the month after the death must be returned. If it was paid by direct deposit, contact the bank as soon as possible and ask it to return the payment for the month of death and any later payments.','Spouses and children may qualify for survivor benefits. A spouse (or in some cases a child) may also get a one-time $255 death payment, and you must apply for it within 2 years of the death. Ask Social Security about both when you call.','Credit bureaus (Equifax, Experian and TransUnion): the surviving spouse or the person legally in charge of the estate (the executor) can report the death. You only need to contact one of the three, and each says it will tell the other two. Ask it to put a "deceased" alert on the credit report. It helps stop someone from opening new credit in the person\'s name. Each bureau tells you which documents it needs. Expect to send a copy of the death certificate. A bureau may also ask for a copy of your photo ID and, if you are not the spouse, papers that show you can act for the estate, such as court papers.','Banks, insurance companies, pension offices, credit card companies, utilities and phone companies: send each one the letter below, and ask what documents it needs.','Be careful with any bill or fee you do not recognize. Check it before you pay.','Write down the name of the person, the date and time, and the reference number for every call (see the box below).'],
+      letter:letter(d,{companyLabel:'Company or agency to notify',addressLabel:'Its mailing address',re:`Death of ${person}${acct?', account '+acct:''}`,to:'Dear Sir or Madam:',paras:paras,encl:['Copy of the death certificate']}),
+      after:[PROOF,'Keep a copy of every letter, and write down who you spoke to and when.','You do not have to do this all at once. Many people find it easier to do a few each day.']
+    };
+  }
+}
+];
+
+var cur=null;
+function show(view){
+  ['home','formView','resultView'].forEach(function(id){$(id).hidden=(id!==view);});
+  document.body.setAttribute('data-print','');
+  window.scrollTo(0,0);
+}
+// Each screen gets its own entry in the browser history, so the phone's Back button goes back one screen
+// (letter -> form with the answers still filled in -> list) instead of leaving the page and losing everything.
+// gen changes whenever a scenario is opened or the person starts over; sid is new on every page load.
+// An entry from an older round or an older page load opens the list instead of a screen that is no longer there.
+var gen=0,HIST=true,DEPTH={home:0,formView:1,resultView:2},SID=Math.random().toString(36).slice(2),TOP=true;
+try{TOP=(window.top===window);}catch(e){TOP=false;}
+function nav(view){
+  show(view);
+  if(HIST){try{history.pushState({pf:1,sid:SID,v:view,g:gen,d:DEPTH[view]},'');}catch(e){HIST=false;}}
+}
+// The buttons on the page ("Back to the list", "Change my answers", "Start over") walk BACK through the history instead of
+// adding entries, so one press of the phone's Back button then leaves the page. Only when the page is the top window
+// (inside someone else's frame, history.go could move the host page), and only along entries this page made itself.
+function goBackTo(view){
+  var s=null;try{s=history.state;}catch(e){}
+  if(HIST&&TOP&&s&&s.pf&&s.sid===SID&&s.d>DEPTH[view]){
+    show(view);
+    try{history.go(DEPTH[view]-s.d);return;}catch(e){}
+  }
+  nav(view);
+}
+try{history.replaceState({pf:1,sid:SID,v:'home',g:0,d:0},'');}catch(e){HIST=false;}
+window.addEventListener('popstate',function(e){
+  var s=e.state;if(!s||!s.pf)return;
+  var v=s.v;
+  if(v!=='home'&&(s.sid!==SID||s.g!==gen||!cur))v='home';
+  show(v);
+  if(v==='formView')$('formTitle').focus();else if(v==='resultView')$('resultTitle').focus();
+});
+function fieldEl(f){
+  var w=document.createElement('div');w.className='field';
+  var l=document.createElement('label');l.htmlFor='f_'+f.k;l.textContent=f.label;w.appendChild(l);
+  var hint=f.hint||'';
+  if(f.inputmode==='decimal'&&!/for example/i.test(hint))hint=(hint?hint+' ':'')+'Numbers only, for example: 49.99.';
+  if(hint){var h=document.createElement('span');h.className='hint';h.id='h_'+f.k;h.textContent=hint;w.appendChild(h);}
+  var el;
+  if(f.type==='select'){el=document.createElement('select');if(f.blank){var b0=document.createElement('option');b0.value='';b0.textContent='Choose one';el.appendChild(b0);}f.options.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];el.appendChild(o);});}
+  else if(f.type==='textarea'){el=document.createElement('textarea');}
+  else{el=document.createElement('input');el.type='text';if(f.inputmode)el.inputMode=f.inputmode;if(f.maxlength)el.maxLength=f.maxlength;}
+  el.id='f_'+f.k;el.name=f.k;if(f.ac)el.autocomplete=f.ac;if(hint)el.setAttribute('aria-describedby','h_'+f.k);
+  w.appendChild(el);
+  if(f.type==='select'){var pk=document.createElement('div');pk.className='hint picked';pk.hidden=true;w.appendChild(pk);el.addEventListener('change',function(){var o=el.options[el.selectedIndex];var long=!!el.value&&o.textContent.length>26;pk.textContent=long?'You chose: '+o.textContent:'';pk.hidden=!long;});}
+  return w;
+}
+function heading(t){var h=document.createElement('h3');h.textContent=t;return h;}
+function openForm(s){
+  cur=s;gen++;$('formTitle').textContent=s.title;$('formIntro').textContent=s.intro;
+  var box=$('fields');box.textContent='';
+  box.appendChild(heading(s.aboutTitle||'About the problem'));
+  s.fields.forEach(function(f){box.appendChild(fieldEl(f));});
+  box.appendChild(heading('About you'));
+  (s.youFields||YOU).forEach(function(f){box.appendChild(fieldEl(f));});
+  $('theForm').reset();
+  nav('formView');$('formTitle').focus();
+}
+function fillList(listEl,secEl,items){
+  listEl.textContent='';
+  items.forEach(function(t){var li=document.createElement('li');li.textContent=tidy(t);listEl.appendChild(li);});
+  secEl.hidden=!items.length;
+}
+function render(b){
+  $('beforeTitle').textContent=b.beforeTitle||'Before you call';
+  $('scriptTitle').textContent=b.scriptTitle||'What to say on the phone';
+  $('letterTitle').textContent=b.letterTitle||'Your letter';
+  var noun=b.noun||'letter';
+  $('printLetter').textContent='Print the '+noun;$('copyLetter').textContent='Copy the '+noun;
+  $('printTip').textContent=IS_FILE?'If the Print button does nothing on your device, press "Copy the '+noun+'", paste it into Word or Google Docs, and print from there.':'To print the '+noun+', copy it, paste it into Word or Google Docs, and print from there.';
+  if(IS_FILE&&IN_APP)$('printTip').textContent+=' If you opened this page from Facebook or another app, you can also tap the three dots in the top corner and choose "Open in browser" (on an iPhone, "Open in Safari"), then print from there.';
+  $('afterTitle').textContent=b.afterTitle||'After you send it';
+  fillList($('beforeList'),$('secBefore'),b.before||[]);
+  fillList($('scriptList'),$('secScript'),b.script||[]);
+  $('writedown').hidden=!!b.noWritedown;
+  $('letterText').textContent=tidy(b.letter);
+  fillList($('afterList'),$('secAfter'),b.after||[]);
+  $('copyStatus').textContent='';
+  var w=$('warn');
+  if(missing.size){w.hidden=false;w.textContent='Some boxes were empty. They show in [brackets] below. Go back to fill them in, or write them in by hand after you print.';}
+  else{w.hidden=true;w.textContent='';}
+  var u=$('urgent');
+  if(b.urgent){u.hidden=false;u.textContent=tidy(b.urgent);}else{u.hidden=true;u.textContent='';}
+  $('secMail').hidden=!!b.noun||!b.letter;
+}
+function fallbackCopy(text,done){
+  // readonly + setSelectionRange: the form that also works on iPhone (select() alone often selects nothing there)
+  var prev=document.activeElement;
+  var ta=document.createElement('textarea');ta.value=text;ta.readOnly=true;ta.setAttribute('aria-hidden','true');
+  ta.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;background:transparent;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  var ok=false;
+  try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  try{if(prev&&prev.focus)prev.focus();}catch(e){}   // keyboard users stay where they were
+  done(ok);
+}
+function doPrint(mode){document.body.setAttribute('data-print',mode);window.print();}
+
+$('theForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var d={};$('theForm').querySelectorAll('input,select,textarea').forEach(function(el){d[el.name]=(el.tagName==='INPUT')?cleanShort(el.value):el.value;});
+  missing=new Set();
+  render(cur.build(d));
+  nav('resultView');$('resultTitle').focus();
+});
+$('backHome').addEventListener('click',function(){goBackTo('home');});
+$('backForm').addEventListener('click',function(){goBackTo('formView');$('formTitle').focus();});
+$('startOver').addEventListener('click',function(){$('theForm').reset();cur=null;gen++;goBackTo('home');});
+$('printLetter').addEventListener('click',function(){doPrint('letter');});
+$('printAll').addEventListener('click',function(){doPrint('all');});
+function selectLetter(){try{var r=document.createRange();r.selectNodeContents($('letterText'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}}
+$('copyLetter').addEventListener('click',function(){
+  var text=$('letterText').textContent;
+  var done=function(ok){
+    if(ok){$('copyStatus').textContent='Copied. Now paste it into an email or a document.';}
+    else{selectLetter();$('copyStatus').textContent='Copying did not work, so the text is now selected. Press Ctrl+C (Command+C on a Mac), or touch and hold the text and tap Copy.';}
+  };
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallbackCopy(text,done);});}
+  else{fallbackCopy(text,done);}
+});
+window.addEventListener('afterprint',function(){document.body.setAttribute('data-print','');});
+
+var GROUPS=[['money','Money and bills'],['health','Health and Medicare'],['safety','Protect yourself'],['gov','Government and benefits'],['family','Family']];
+var GROUP_OF={charge:'money',cancel:'money',refund:'money',bankfee:'money',wrongbill:'money',lowerbill:'money',medical:'health',denial:'health',medicare:'health',scam:'safety',wallet:'safety',idtheft:'safety',credit:'safety',ssa:'gov',irs:'gov',va:'gov',death:'family'};
+var tiles=$('tiles');
+GROUPS.forEach(function(g){
+  var items=SC.filter(function(s){return GROUP_OF[s.id]===g[0];});
+  if(!items.length)return;
+  var gh=document.createElement('h3');gh.className='grp';gh.textContent=g[1];tiles.appendChild(gh);
+  items.forEach(function(s){
+  var b=document.createElement('button');b.type='button';b.className='tile';
+  var txt=document.createElement('span');txt.className='tt';
+  var t=document.createElement('strong');t.textContent=s.title;
+  var p=document.createElement('span');p.className='bl';p.textContent=s.blurb;
+  txt.appendChild(t);txt.appendChild(p);
+  var go=document.createElement('span');go.className='go';go.setAttribute('aria-hidden','true');go.textContent='\u203A';
+  b.appendChild(txt);b.appendChild(go);
+  b.addEventListener('click',function(){openForm(s);});
+  b.setAttribute('data-id',s.id);
+  tiles.appendChild(b);
+  });
+});
+if(!IS_FILE){$('printLetter').hidden=true;$('printAll').hidden=true;}
+$('printTip').hidden=false;
+$('step3').textContent=IS_FILE?'Print or copy your letter, and use the phone script.':'Copy your letter, paste it into a document to print it, and use the phone script.';
+$('footNote').textContent=(IS_FILE&&location.protocol==='file:')?'Everything you type stays on your device. This file works without the internet and does not save or send anything.':'Everything you type stays on your device. This page does not save or send anything.';
+})();
+</script>
+</body>
+</html>
